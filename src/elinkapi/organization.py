@@ -1,9 +1,23 @@
 from enum import Enum
-from .identifier import Identifier
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
-from typing import List, Optional
-from .utils import Validation
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 from .contribution import Contribution
+from .identifier import Identifier, IdentifierType
+from .utils import Validation
+
+
+class OrganizationType(str, Enum):
+    """
+    Defines the TYPE of this Organization.
+    """
+
+    AUTHOR = "AUTHOR"
+    CONTRIBUTING = "CONTRIBUTING"
+    RESEARCHING = "RESEARCHING"
+    SPONSOR = "SPONSOR"
+    PAMS_TD_INST = "PAMS_TD_INST"
+
 
 class Organization(BaseModel):
     """
@@ -15,66 +29,33 @@ class Organization(BaseModel):
     enumeration values.  Additionally SPONSOR Organizations may have one or more Identifier values associated, usually one or more contract
     numbers (DOE or non-DOE).  See Identifier class for details on these values.  Only SPONSOR Organizations may have these values.
     """
+
     model_config = ConfigDict(validate_assignment=True)
 
-    class Type(Enum):
-        """
-        Defines the TYPE of this Organization.
-        """
-        AUTHOR="AUTHOR"
-        CONTRIBUTING="CONTRIBUTING"
-        RESEARCHING="RESEARCHING"
-        SPONSOR="SPONSOR"
-        PAMS_TD_INST="PAMS_TD_INST"
+    type: OrganizationType
+    name: str | None = None
+    contributor_type: Contribution | None = None
+    identifiers: list[Identifier] = Field(default_factory=list)
+    ror_id: str | None = Field(default=None, pattern=Validation.ROR_ID_PATTERN)
 
-    type:str
-    name:Optional[str] = None
-    contributor_type: Optional[str] = None
-    identifiers: Optional[List[Identifier]] = None
-    ror_id:Optional[str] = None
-
-    @model_validator(mode = 'after')
+    @model_validator(mode="after")
     def name_or_ror(self):
         if not self.name and not self.ror_id:
             raise ValueError("Either name and/or ROR ID value is required.")
         return self
 
-    @field_validator("type")
-    @classmethod
-    def type_must_be_valid(cls, value: str) -> str:
-        if value not in [type.value for type in cls.Type]:
-            raise ValueError("Unknown type value {}.".format(value))
-        return value
-    
-    @field_validator("contributor_type")
-    @classmethod
-    def contributor_must_be_valid(cls, value: str) -> str:
-        if value not in [type.value for type in Contribution]:
-            raise ValueError("Unknown contribution type {}.".format(value))
-        return value
-
-    def _add_identifier(self, identifier):
-        self.identifiers.append(identifier)
-
-    
-    @field_validator("ror_id")
-    @classmethod
-    def validate_ror_id(cls, value: str) -> str:
-        if value is not None:
-            Validation.find_ror_value(value)
-        return value
-
     def add(self, item: Identifier):
         """
         Add an identifier to this Organization.
         """
-        if self.type is not None and self.type != Organization.Type.SPONSOR.value:
-            raise ValueError ("Only sponsoring organizations may specify identifiers.")
-        
-        if item.type not in [Identifier.Type.AWARD_DOI.value, Identifier.Type.CONTRACT_NUMBER.value, Identifier.Type.DOE_CONTRACT_NUMBER.value]:
-            raise ValueError ("Identifier type not allowed as Organization identifier.")
-        
-        if self.identifiers is None:
-            self.identifiers=[]
+        if self.type is not None and self.type != OrganizationType.SPONSOR:
+            raise ValueError("Only sponsoring organizations may specify identifiers.")
+
+        if item.type not in [
+            IdentifierType.AWARD_DOI,
+            IdentifierType.CONTRACT_NUMBER,
+            IdentifierType.DOE_CONTRACT_NUMBER,
+        ]:
+            raise ValueError("Identifier type not allowed as Organization identifier.")
+
         self.identifiers.append(item)
-    

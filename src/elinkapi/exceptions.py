@@ -1,4 +1,4 @@
-
+from typing import ClassVar
 import json
 
 HTTP_STATUS_CODES = {
@@ -11,29 +11,29 @@ HTTP_STATUS_CODES = {
     500: "Internal Service Error"
 }
 
-class Error():
+class Error:
     """
     Detailed error message with source from Exceptions. Mostly used for
     interpreting BadRequestException cases of validation errors with submissions.
     """
-    status: int = None
-    detail: str = None
-    source: str = None
-    meta: str = None
+    status: int | None = None
+    detail: str | None = None
+    source: str | None = None
+    meta: str | None = None
 
-    def __init__(self, status: int = None, detail: str = None, source: str = None, meta: str = None):
+    def __init__(self, status: int | None = None, detail: str | None = None, source: str | None = None, meta: str | None = None):
         self.status = status
         self.detail = detail
         self.source = source
         self.meta = meta
 
-    def get_status(self) -> int:
+    def get_status(self) -> int | None:
         return self.status
-    def get_detail(self) -> str:
+    def get_detail(self) -> str| None:
         return self.detail
-    def get_source(self) -> str:
+    def get_source(self) -> str | None:
         return self.source
-    def get_meta(self) -> str:
+    def get_meta(self) -> str | None:
         return self.meta
     
     def __repr__(self) -> str:
@@ -47,19 +47,19 @@ class APIException(Exception):
     """ Error or Exception handling a particular request. """
 
     # return/status code for this exception
-    status_code: int = 500
-    message: str = None
+    status_code: ClassVar[int] = 500
+    message: str | None = None
     errors: list[Error] = []
 
-    def __init__(self,
-                 text: str) -> None:
+    def __init__(self, text: str | None) -> None:
         """
         Attempt to parse the text string for JSON response; if unable,
         take the message verbatim.
         """
+        self.errors = []
         # default a message from the status code if present
-        if text is None and self.status_code:
-            self.message = HTTP_STATUS_CODES.get(status_code, "")
+        if text is None:
+            self.message = HTTP_STATUS_CODES.get(self.status_code, "")
         else:
             # try to make a JSON and get details from there
             try:
@@ -77,8 +77,9 @@ class APIException(Exception):
                 else:
                     # just take the text and go
                     self.message = text
-            except json.JSONDecodeError as error:
+            except json.JSONDecodeError as _:
                 # give up and use the response as-is
+                self.message = text
                 super().__init__(text)
 
     def get_errors(self) -> list[Error]:

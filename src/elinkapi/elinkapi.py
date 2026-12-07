@@ -15,6 +15,12 @@ from .query import Query
 import os
 import mimetypes
 
+
+SubmissionState: TypeAlias = Literal["save", "submit"]
+
+
+PathLikeT = Union[str, "os.PathLike[str]"]
+
 class Elink:
     """
     Defines a set of access points for E-Link API endpoints.

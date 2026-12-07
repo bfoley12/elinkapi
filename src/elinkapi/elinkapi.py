@@ -1,25 +1,32 @@
-import requests
+import json
+import mimetypes
+import os
+from typing import TYPE_CHECKING, Any, Literal, TypeAlias, Union
 from urllib.parse import urlencode
-from urllib3.util import Retry
+
+import requests
 from requests import Session
 from requests.adapters import HTTPAdapter
-import json
 from requests_toolbelt.multipart.encoder import MultipartEncoder
+from urllib3.util import Retry
+
 from .exceptions import NotFoundException
+from .media_info import MediaInfo
+from .query import Query
 from .record import Record, RecordResponse
 from .revision import Revision
 from .revision_comparison import RevisionComparison
-from .media_info import MediaInfo
 from .utils import Validation
-from .query import Query
-import os
-import mimetypes
+
+if TYPE_CHECKING:
+    from pydantic import BaseModel
 
 
 SubmissionState: TypeAlias = Literal["save", "submit"]
 
 
 PathLikeT = Union[str, "os.PathLike[str]"]
+
 
 class Elink:
     """
@@ -48,7 +55,7 @@ class Elink:
     post_media -- add a new media set to the OSTI ID
     put_media -- replace an existing media set with new content
 
-    Record creation methods (reserve_doi, post_new_record, update_record) may provide a user-supplied Record, a dict 
+    Record creation methods (reserve_doi, post_new_record, update_record) may provide a user-supplied Record, a dict
     containing required key elements, or as keyword arguments.
     >>> api.post_new_record(title="My dataset", product_type="DA")
     or
@@ -60,18 +67,25 @@ class Elink:
     "exclude_none=True" argument to obtain only elements with values if desired:
     >>> myrecord.dict(exclude_none=True)
 
-    Individual values in Record instances are directly accessible and may be set in the same way; e.g., 
+    Individual values in Record instances are directly accessible and may be set in the same way; e.g.,
     >>> myrecord.title = "New Title Here"
     or
     >>> print (myrecord.doi)
 
     """
-    def __init__(self, token=None, target=None):
+
+    def __init__(
+        self,
+        token: str | None = None,
+        target: Literal[
+            "https://www.osti.gov/elink2api/", "https://review.osti.gov/elink2api/"
+        ] = "https://www.osti.gov/elink2api/",
+    ):
         """
         Set up the E-Link 2 OSTI API connector.
         """
         self.token = token
-        self.target = target or "https://www.osti.gov/elink2api/"
+        self.target = target
 
     def _get_session(self):
         """
@@ -79,13 +93,11 @@ class Elink:
         """
         session = Session()
         # set up a retry strategy
-        retries = Retry (
-            total = 5,
-            backoff_factor=1,
-            status_forcelist=[408, 500, 502, 503, 504]
+        retries = Retry(
+            total=5, backoff_factor=1, status_forcelist=[408, 500, 502, 503, 504]
         )
         # create a session adapter
-        adapter = HTTPAdapter(max_retries = retries)
+        adapter = HTTPAdapter(max_retries=retries)
         # hook up HTTP and HTTPS
         session.mount("https://", adapter)
         session.mount("http://", adapter)
@@ -96,11 +108,11 @@ class Elink:
     def _convert_response_to_records(self, response):
         """Returns array of Records"""
         json_records = json.loads(response.text)
-        
-        if(not isinstance(json_records, list)):
+
+        if not isinstance(json_records, list):
             json_records = [json_records]
         records = [RecordResponse(**record) for record in json_records]
-        
+
         return records
 
     def _convert_response_to_media_info(self, response):
@@ -122,19 +134,21 @@ class Elink:
     def _convert_response_to_revision_history(self, response):
         """returns array of revision_history"""
         all_history = json.loads(response.text)
-        
-        if(not isinstance(all_history, list)):
+
+        if not isinstance(all_history, list):
             all_history = [all_history]
         revisions = [Revision(**revision) for revision in all_history]
-        
+
         return revisions
 
     def _convert_response_to_revision_comparison(self, response):
         """returns array of revision_history"""
         comparison = json.loads(response.text)
-        
-        revision_comparison = [RevisionComparison(**field_diff) for field_diff in comparison]
-        
+
+        revision_comparison = [
+            RevisionComparison(**field_diff) for field_diff in comparison
+        ]
+
         return revision_comparison
 
     # Start of actual module methods that should be used.
@@ -147,10 +161,10 @@ class Elink:
         """Sets the target URL/environment you will be making requests to."""
         self.target = url
 
-    def record_to_dict(self, record):
+    def record_to_dict(self, record: BaseModel):
         return record.model_dump(exclude_none=True)
 
-    def record_to_json(self, record):
+    def record_to_json(self, record: BaseModel):
         return record.model_dump_json(exclude_none=True)
 
     # Record Methods
@@ -164,12 +178,14 @@ class Elink:
             osti_id -- ID that uniquely identifies an E-link 2.0 Record
 
         Returns:
-            Record - metadata of a single record 
+            Record - metadata of a single record
         """
-        response = self._get_session().get(f'{self.target}/records/{osti_id}',
-                                headers = { "Authorization" : f"Bearer {self.token}"})
+        response = self._get_session().get(
+            f"{self.target}/records/{osti_id}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
         Validation.handle_response(response)
-        
+
         # returns array, so grab the first element
         return self._convert_response_to_records(response)[0]
 
@@ -184,8 +200,8 @@ class Elink:
         ...   print (record.title)
 
         Arguments:
-            params -- See https://www.osti.gov/elink2api/#tag/records/operation/getRecords for 
-                the list of allowed query parameters. 
+            params -- See https://www.osti.gov/elink2api/#tag/records/operation/getRecords for
+                the list of allowed query parameters.
 
         Returns:
             a iterative Query object containing total_rows count matching the search, and data containing
@@ -193,18 +209,20 @@ class Elink:
         """
         query_params = ""
 
-        if(len(kwargs) > 0):
+        if len(kwargs) > 0:
             query_params = "?" + urlencode(kwargs)
 
-        response = self._get_session().get(f"{self.target}/records{query_params}", 
-                                headers={"Authorization": f"Bearer {self.token}"})
-        
+        response = self._get_session().get(
+            f"{self.target}/records{query_params}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
+
         Validation.handle_response(response)
 
         return Query(response, target=self.target, token=self.token)
 
-    def reserve_doi(self, r=None, **kwargs):
-        """ Save a Record with minimal validations. 
+    def reserve_doi(self, r: Record | dict[str, Any] | None = None, **kwargs):
+        """Save a Record with minimal validations.
 
             Required data elements, either via a Record or keyword arguments:
                 title
@@ -228,9 +246,11 @@ class Elink:
             Record - metadata of a single record that has been saved to E-Link 2.0
         """
         # perform a minimal new record POST
-        return self.post_new_record(r=r, **kwargs)
-    
-    def _convert_record(self, record=None, **kwargs) -> Record:
+        return self.post_new_record(r=r, state="save", **kwargs)
+
+    def _convert_record(
+        self, record: Record | dict[str, Any] | None = None, **kwargs
+    ) -> Record:
         """
         Accept either a Record or a dict, which we convert to a Record for consistency. Will
         take appropriately-named keyword arguments if record is not provided to construct one.
@@ -243,7 +263,7 @@ class Elink:
 
         Returns:
             a Record, possibly from the dict if possible.
-        
+
         """
         if record and isinstance(record, dict):
             return Record(**record)
@@ -252,11 +272,16 @@ class Elink:
         else:
             return Record(**kwargs)
 
-    def post_new_record(self, r=None, state="save", **kwargs):
+    def post_new_record(
+        self,
+        r: Record | dict[str, Any] | None = None,
+        state: SubmissionState = "save",
+        **kwargs,
+    ):
         """Create a new metadata Record with OSTI
 
         Arguments:
-            record -- Metadata record that you wish to send ("save" or "submit") to E-Link 2.0. May provide as 
+            record -- Metadata record that you wish to send ("save" or "submit") to E-Link 2.0. May provide as
                       Record or dict, or as keyword arguments.
 
         Keyword Arguments:
@@ -269,19 +294,23 @@ class Elink:
         # make a Record from provided arguments
         record = self._convert_record(record=r, **kwargs)
         # post it as a new record
-        response = self._get_session().post(f"{self.target}records/{state}", 
-                                 headers={
-                                     "Authorization": f"Bearer {self.token}", 
-                                     "Content-Type": "application/json" 
-                                    }, 
-                                 json=json.loads(record.model_dump_json(exclude_none=True)))
+        response = self._get_session().post(
+            f"{self.target}records/{state}",
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Content-Type": "application/json",
+            },
+            json=json.loads(record.model_dump_json(exclude_none=True)),
+        )
 
         Validation.handle_response(response)
 
         # returns array, so grab the first element
-        return self._convert_response_to_records(response)[0] 
-    
-    def patch_record(self, osti_id, patch, state="save"):
+        return self._convert_response_to_records(response)[0]
+
+    def patch_record(
+        self, osti_id: int, patch: dict[str, Any], state: SubmissionState = "save"
+    ):
         """
         Update record via partial-patch-json method endpoint.  Provide only the JSON you wish to alter.
 
@@ -297,25 +326,27 @@ class Elink:
         Returns:
             Record -- the metadata of the new record revision if successful
         """
-        response = self._get_session().patch(f"{self.target}/records/{osti_id}/{state}",
-                        headers = { 
-                            "Authorization" : f"Bearer {self.token}",
-                            "Content-Type": "application/json"
-                        },
-                        data=json.dumps(patch))
-        
+        response = self._get_session().patch(
+            f"{self.target}/records/{osti_id}/{state}",
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Content-Type": "application/json",
+            },
+            data=json.dumps(patch),
+        )
+
         Validation.handle_response(response)
 
         return self._convert_response_to_records(response)[0]
-    
-    def patch_json(self, osti_id, jsonpatch, state="save"):
+
+    def patch_json(self, osti_id, jsonpatch, state: SubmissionState = "save"):
         """
         Update record via a JSON-patch set of command operations.  Note the jsonpatch is intended to be
         an array of one or more operations to perform; those including "add", "replace", "copy", "move", or
         "remove".  See details at https://www.osti.gov/elink2api/#operation/patchRecord.
 
         >>> api.patch_json(2007439, [{"op": "add", "path": "/description", "value": "A new description."}])
-        
+
         Arguments:
             osti_id -- The OSTI ID of the record to patch
             jsonpatch -- JSON or dict containing any operations to perform on the record
@@ -326,18 +357,20 @@ class Elink:
         Returns:
             Record -- the metadata of the new revision with operations performed if successful
         """
-        response = self._get_session().patch(f"{self.target}/records/{osti_id}/{state}",
-                                  headers = {
-                                      "Authorization" : f"Bearer {self.token}",
-                                      "Content-Type": "application/json-patch+json"
-                                  },
-                                  data=json.dumps(jsonpatch))
-        
+        response = self._get_session().patch(
+            f"{self.target}/records/{osti_id}/{state}",
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Content-Type": "application/json-patch+json",
+            },
+            data=json.dumps(jsonpatch),
+        )
+
         Validation.handle_response(response)
 
         return self._convert_response_to_records(response)[0]
 
-    def update_record(self, osti_id, r=None, state="save", **kwargs):
+    def update_record(self, osti_id, r=None, state: SubmissionState = "save", **kwargs):
         """Update existing records at OSTI by unique OSTI ID.  Note this REPLACES the record entirely;
         the provided record details will become the new revision of the record on file; all required
         information must therefore be provided as applicable.
@@ -356,18 +389,18 @@ class Elink:
         # get a record
         record = self._convert_record(record=r, **kwargs)
         # send the UPDATE
-        response = self._get_session().put(f"{self.target}records/{osti_id}/{state}", 
-                                headers={
-                                    "Authorization": f"Bearer {self.token}"
-                                }, 
-                                json=json.loads(record.model_dump_json(exclude_none=True)))
+        response = self._get_session().put(
+            f"{self.target}records/{osti_id}/{state}",
+            headers={"Authorization": f"Bearer {self.token}"},
+            json=json.loads(record.model_dump_json(exclude_none=True)),
+        )
 
         Validation.handle_response(response)
-        
+
         # returns array, so grab the first element
         return self._convert_response_to_records(response)[0]
 
-    def get_revision_by_number(self, osti_id, revision_number):
+    def get_revision_by_number(self, osti_id: int, revision_number: int):
         """Access specific revision number of a given OSTI ID
 
         Arguments:
@@ -377,13 +410,13 @@ class Elink:
         Returns:
             Record - The metadata of the Record at the given revision number
         """
-        response = self._get_session().get(f"{self.target}records/revision/{osti_id}/at/{revision_number}",
-                                headers={
-                                    "Authorization": f"Bearer {self.token}"
-                                })
-        
+        response = self._get_session().get(
+            f"{self.target}records/revision/{osti_id}/at/{revision_number}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
+
         # Special case on this exception -> Get 404's when date is before record creation
-        if(response.status_code == 404): 
+        if response.status_code == 404:
             raise NotFoundException("Requested record version is not on file.")
 
         Validation.handle_response(response)
@@ -401,19 +434,21 @@ class Elink:
         Returns:
             Record - The metadata of the Record on the given date
         """
-        response = self._get_session().get(f"{self.target}records/revision/{osti_id}/dated/{date}",
-                                headers={"Authorization": f"Bearer {self.token}"})
+        response = self._get_session().get(
+            f"{self.target}records/revision/{osti_id}/dated/{date}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
         # Special case on this exception -> Get 404's when date is before record creation
-        if(response.status_code == 404): 
+        if response.status_code == 404:
             raise NotFoundException("Record version for specified date is not on file.")
 
         Validation.handle_response(response)
-        
+
         # returns array, so grab the first element
         return self._convert_response_to_records(response)[0]
 
-    def get_all_revisions(self, osti_id):
+    def get_all_revisions(self, osti_id: int):
         """Obtain summary information of all given revisions of a metadata record by its OSTI ID
 
         Arguments:
@@ -422,14 +457,16 @@ class Elink:
         Returns:
             RevisionHistory - All the metadata of the revisions of a record
         """
-        response = self._get_session().get(f"{self.target}records/revision/{osti_id}",
-                                headers={"Authorization": f"Bearer {self.token}"})
+        response = self._get_session().get(
+            f"{self.target}records/revision/{osti_id}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
         Validation.handle_response(response)
-        
+
         return self._convert_response_to_revision_history(response)
 
-    def compare_two_revisions(self, osti_id, left, right):
+    def compare_two_revisions(self, osti_id: int, left: int, right: int):
         """Compare values of two separate revisions of the same metadata record
 
         Arguments:
@@ -440,32 +477,35 @@ class Elink:
         Returns:
             List[RevisionComparison]
         """
-        response = self._get_session().get(f"{self.target}records/revision/{osti_id}/compare/{left}/{right}", 
-                                headers={"Authorization": f"Bearer {self.token}"})
+        response = self._get_session().get(
+            f"{self.target}records/revision/{osti_id}/compare/{left}/{right}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
         Validation.handle_response(response)
-        
+
         return self._convert_response_to_revision_comparison(response)
 
-
     # Media Methods
-    def get_media(self, osti_id):
+    def get_media(self, osti_id: int):
         """Get information about any media sets (files or URLs) associated with the OSTI ID
 
         Keyword Arguments:
-            osti_id -- ID that uniquely identifies an E-link 2.0 Record 
+            osti_id -- ID that uniquely identifies an E-link 2.0 Record
 
         Returns:
             List[MediaInfo] - info on all the media associated with the osti_id
         """
-        response = self._get_session().get(f'{self.target}media/{osti_id}',
-                                headers = { "Authorization" : f"Bearer {self.token}" })
-        
+        response = self._get_session().get(
+            f"{self.target}media/{osti_id}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
+
         Validation.handle_response(response)
-        
+
         return self._convert_response_to_media_info(response)
 
-    def get_media_content(self, media_file_id):
+    def get_media_content(self, media_file_id: int):
         """Obtain content stream of a particular MEDIA FILE by its unique ID
 
         Arguments:
@@ -474,16 +514,24 @@ class Elink:
         Returns:
             Binary string that is the content associated with the media_file_id
         """
-        response = self._get_session().get(f"{self.target}media/file/{media_file_id}",
-                                headers={"Authorization": f"Bearer {self.token}"})
+        response = self._get_session().get(
+            f"{self.target}media/file/{media_file_id}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
         Validation.handle_response(response)
-        
+
         return response.content
 
-    def post_media(self, osti_id, file_path=None, title=None, stream=False):
+    def post_media(
+        self,
+        osti_id: int,
+        file_path: PathLikeT,
+        title: str | None = None,
+        stream: bool = False,
+    ):
         """Attach the media found at the given filepath to the record associated
-        with the given osti_id. 
+        with the given osti_id.
 
         Optionally may include a "title" query parameter to set a title for the media.
 
@@ -494,9 +542,9 @@ class Elink:
             file_path -- filesystem path to upload and  associate with this metadata
             title -- optional "title" for media file
             stream -- optional ability to stream the given file, ideal for larger files
-            
+
         Returns:
-            MediaInfo 
+            MediaInfo
         Raises:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
@@ -510,23 +558,25 @@ class Elink:
         Title is passed as an optional query parameter
         """
         if title is not None:
-            parameters['title'] = title
+            parameters["title"] = title
 
-        if(len(parameters) > 0):
+        if len(parameters) > 0:
             query_params = "?" + urlencode(parameters)
-        
-        if(stream):
+
+        if stream:
             response = self.__post_media_stream(osti_id, file_path, query_params)
         else:
             response = self.__post_media_no_stream(osti_id, file_path, query_params)
-            
+
         Validation.handle_response(response)
 
         return self._convert_response_to_media_info(response)
-        
-    def __post_media_stream(self, osti_id, file_path=None, query_params=None):
+
+    def __post_media_stream(
+        self, osti_id: int, file_path: PathLikeT, query_params: str | None = None
+    ):
         """Attach the media found at the given filepath to the record associated
-        with the given osti_id. 
+        with the given osti_id.
 
         Arguments:
             osti_id -- ID that uniquely identifies an E-link 2.0 Record
@@ -534,22 +584,28 @@ class Elink:
         Keyword Arguments:
             file_path -- filesystem path to upload and  associate with this metadata
             query_params -- optional includes "title" for media file
-            
+
         Returns:
-            MediaInfo 
+            MediaInfo
         Raises:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
         """
         # get a filename component from the path, or make a default
         filename = os.path.basename(file_path) or str(osti_id) + ".pdf"
+        with open(file_path, "rb") as f:
+            m = MultipartEncoder(
+                fields={"file": (filename, f, mimetypes.guess_type(filename)[0])}
+            )
 
-        # if posting a FILE, send that; if not, send just the PARAMETERS
-        if file_path is not None:
-            with open(file_path, 'rb') as f:
-                m = MultipartEncoder(
-                        fields={'file': (filename, f, mimetypes.guess_type(filename)[0] )}
-                )
+            response = self._get_session().post(
+                f"{self.target}media/{osti_id}{query_params}",
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Content-Type": m.content_type,
+                },
+                data=m,
+            )
 
                 response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
                         headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
@@ -559,9 +615,11 @@ class Elink:
             
         return response
 
-    def __post_media_no_stream(self, osti_id, file_path=None, query_params=None):
+    def __post_media_no_stream(
+        self, osti_id: int, file_path: PathLikeT, query_params: PathLikeT | None = None
+    ):
         """Attach the media found at the given filepath to the record associated
-        with the given osti_id. 
+        with the given osti_id.
 
         Optionally may include a "title" query parameter to set a title for the media.
 
@@ -571,27 +629,30 @@ class Elink:
         Keyword Arguments:
             file_path -- filesystem path to upload and  associate with this metadata
             query_params -- optional includes "title" for media file
-            
+
         Returns:
-            MediaInfo 
+            MediaInfo
         Raises:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
         """
-
-        # if posting a FILE, send that; if not, send just the PARAMETERS
-        if file_path is not None:
-            response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
-                    headers = { "Authorization" : f"Bearer {self.token}"},
-                    files={ 'file': open(file_path, 'rb') })
-        else:
-            raise ValueError("File path is missing.")
-            
+        response = self._get_session().post(
+            f"{self.target}media/{osti_id}{query_params}",
+            headers={"Authorization": f"Bearer {self.token}"},
+            files={"file": open(file_path, "rb")},
+        )
         return response
 
-    def put_media(self, osti_id, media_id, file_path=None, title=None, stream=False):
+    def put_media(
+        self,
+        osti_id: int,
+        media_id: int,
+        file_path: PathLikeT,
+        title: str | None = None,
+        stream: bool = False,
+    ):
         """Replace a given media set with a new basis file.
-        This will replace the previous media set. Both osti_id and media_id (of the set to replace) 
+        This will replace the previous media set. Both osti_id and media_id (of the set to replace)
         are required.
 
         Arguments:
@@ -602,9 +663,9 @@ class Elink:
             title -- optional "title" for media file
             file_path -- filesystem path to upload and  associate with this metadata
             stream -- optional ability to stream the given file, ideal for larger files
-            
+
         Returns:
-            MediaInfo 
+            MediaInfo
         Raises:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
@@ -618,21 +679,31 @@ class Elink:
         Title is passed as an optional query parameter
         """
         if title is not None:
-            parameters['title'] = title
+            parameters["title"] = title
 
-        if(len(parameters) > 0):
+        if len(parameters) > 0:
             query_params = "?" + urlencode(parameters)
-        
-        if(stream):
-            response = self.__put_media_stream(osti_id, media_id, file_path, query_params)
+
+        if stream:
+            response = self.__put_media_stream(
+                osti_id, media_id, file_path, query_params
+            )
         else:
-            response = self.__put_media_no_stream(osti_id, media_id, file_path, query_params)
-            
+            response = self.__put_media_no_stream(
+                osti_id, media_id, file_path, query_params
+            )
+
         Validation.handle_response(response)
 
         return self._convert_response_to_media_info(response)
-        
-    def __put_media_stream(self, osti_id, media_id, file_path=None, query_params=None):
+
+    def __put_media_stream(
+        self,
+        osti_id: int,
+        media_id: int,
+        file_path: PathLikeT,
+        query_params: str | None = None,
+    ):
         """Replace a given media set with a new basis file.
         This will replace the previous media set. Intended for larger files
 
@@ -643,9 +714,9 @@ class Elink:
         Keyword Arguments:
             file_path -- filesystem path to upload and  associate with this metadata
             query_params -- optional includes "title" for media file
-            
+
         Returns:
-            MediaInfo 
+            MediaInfo
         Raises:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
@@ -654,12 +725,19 @@ class Elink:
         # get the base filename or presume one
         filename = os.path.basename(file_path) or str(osti_id) + ".pdf"
 
-        # if posting a FILE, send that; if not, send just the PARAMETERS
-        if file_path is not None:
-            with open(file_path, 'rb') as f:
-                m = MultipartEncoder(
-                        fields={'file': (filename, f, mimetypes.guess_type(filename)[0] )}
-                )
+        with open(file_path, "rb") as f:
+            m = MultipartEncoder(
+                fields={"file": (filename, f, mimetypes.guess_type(filename)[0])}
+            )
+
+            response = self._get_session().put(
+                f"{self.target}media/{osti_id}/{media_id}{query_params}",
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Content-Type": m.content_type,
+                },
+                data=m,
+            )
 
                 response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
                         headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
@@ -669,7 +747,13 @@ class Elink:
             
         return response
 
-    def __put_media_no_stream(self, osti_id, media_id, file_path=None, query_params=None):
+    def __put_media_no_stream(
+        self,
+        osti_id: int,
+        media_id: int,
+        file_path: PathLikeT,
+        query_params: str | None = None,
+    ):
         """Replace a given media set with a new basis file.
         This will replace the previous media set
 
@@ -680,28 +764,26 @@ class Elink:
         Keyword Arguments:
             file_path -- filesystem path to upload and  associate with this metadata
             query_params -- optional includes "title" for media file
-            
+
         Returns:
-            MediaInfo 
+            MediaInfo
         Raises:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
         """
 
-        # if putting a FILE, send that; if not, send just the PARAMETERS
-        if file_path is not None:
-            response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
-                    headers = { "Authorization" : f"Bearer {self.token}"},
-                    files={ 'file': open(file_path, 'rb') })
-        else:
-            raise ValueError("File path is missing.")
-            
+        response = self._get_session().put(
+            f"{self.target}media/{osti_id}/{media_id}{query_params}",
+            headers={"Authorization": f"Bearer {self.token}"},
+            files={"file": open(file_path, "rb")},
+        )
+
         return response
-    
-    def delete_record(self, osti_id:int, reason:str) -> None:
-        """"
+
+    def delete_record(self, osti_id: int, reason: str) -> None:
+        """ "
         Delete a given metadata record from the system by its OSTI ID
-        
+
         Arguments:
             osti_id -- the ID to delete
             reason -- the stated reason for record deletion for history
@@ -714,13 +796,14 @@ class Elink:
             ServerException -- unknown service error occurred
         """
 
-        response = self._get_session().delete(f"{self.target}records/{osti_id}?reason={reason}",
-                                   headers = { "Authorization" : f"Bearer {self.token}"})
-        
+        response = self._get_session().delete(
+            f"{self.target}records/{osti_id}?reason={reason}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
+
         Validation.handle_response(response)
 
-
-    def delete_single_media(self, osti_id, media_id, reason):
+    def delete_single_media(self, osti_id: int, media_id: int, reason: str):
         """Disassociate an individual media set from this OSTI ID
 
         Arguments:
@@ -731,16 +814,19 @@ class Elink:
         Returns:
             int - the total number of rows removed
         """
-        response = requests.delete(f"{self.target}media/{osti_id}/{media_id}?reason={reason}", headers={"Authorization": f"Bearer {self.token}"})
+        response = requests.delete(
+            f"{self.target}media/{osti_id}/{media_id}?reason={reason}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
         Validation.handle_response(response)
 
-        if(response.status_code == 204): 
-            return int(response.headers['x-total-count'])
+        if response.status_code == 204:
+            return int(response.headers["x-total-count"])
 
-    def delete_all_media(self, osti_id, reason):
-        """Disassociate ALL media sets from this OSTI ID 
-        
+    def delete_all_media(self, osti_id: int, reason: str):
+        """Disassociate ALL media sets from this OSTI ID
+
         Arguments:
             osti_id -- ID that uniquely identifies an E-link 2.0 Record
             reason -- Reason for deleting all media
@@ -748,9 +834,12 @@ class Elink:
         Returns:
             int - the total number of rows removed
         """
-        response = self._get_session().delete(f"{self.target}media/{osti_id}?reason={reason}", headers={"Authorization": f"Bearer {self.token}"})
+        response = self._get_session().delete(
+            f"{self.target}media/{osti_id}?reason={reason}",
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
         Validation.handle_response(response)
-        
-        if(response.status_code == 204): 
-            return int(response.headers['x-total-count'])
+
+        if response.status_code == 204:
+            return int(response.headers["x-total-count"])

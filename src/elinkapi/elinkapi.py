@@ -571,10 +571,8 @@ class Elink:
         Validation.handle_response(response)
 
         return self._convert_response_to_media_info(response)
-
-    def __post_media_stream(
-        self, osti_id: int, file_path: PathLikeT, query_params: str | None = None
-    ):
+        
+    def __post_media_stream(self, osti_id: int, file_path: PathLikeT, query_params: str | None = None):
         """Attach the media found at the given filepath to the record associated
         with the given osti_id.
 
@@ -591,33 +589,21 @@ class Elink:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
         """
+
         # get a filename component from the path, or make a default
         filename = os.path.basename(file_path) or str(osti_id) + ".pdf"
-        with open(file_path, "rb") as f:
+        with open(file_path, 'rb') as f:
             m = MultipartEncoder(
-                fields={"file": (filename, f, mimetypes.guess_type(filename)[0])}
+                    fields={'file': (filename, f, mimetypes.guess_type(filename)[0] )}
             )
 
-            response = self._get_session().post(
-                f"{self.target}media/{osti_id}{query_params}",
-                headers={
-                    "Authorization": f"Bearer {self.token}",
-                    "Content-Type": m.content_type,
-                },
-                data=m,
-            )
+            response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
+                    headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
+                    data=m)
 
-                response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
-                        headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
-                        data=m)
-        else:
-            raise ValueError("File path is missing.")
-            
         return response
 
-    def __post_media_no_stream(
-        self, osti_id: int, file_path: PathLikeT, query_params: PathLikeT | None = None
-    ):
+    def __post_media_no_stream(self, osti_id: int, file_path: PathLikeT, query_params: PathLikeT | None = None):
         """Attach the media found at the given filepath to the record associated
         with the given osti_id.
 
@@ -636,21 +622,12 @@ class Elink:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
         """
-        response = self._get_session().post(
-            f"{self.target}media/{osti_id}{query_params}",
-            headers={"Authorization": f"Bearer {self.token}"},
-            files={"file": open(file_path, "rb")},
-        )
+        response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
+                headers = { "Authorization" : f"Bearer {self.token}"},
+                files={ 'file': open(file_path, 'rb') })
         return response
 
-    def put_media(
-        self,
-        osti_id: int,
-        media_id: int,
-        file_path: PathLikeT,
-        title: str | None = None,
-        stream: bool = False,
-    ):
+    def put_media(self, osti_id: int, media_id: int, file_path: PathLikeT, title: str | None = None, stream: bool = False):
         """Replace a given media set with a new basis file.
         This will replace the previous media set. Both osti_id and media_id (of the set to replace)
         are required.
@@ -696,14 +673,8 @@ class Elink:
         Validation.handle_response(response)
 
         return self._convert_response_to_media_info(response)
-
-    def __put_media_stream(
-        self,
-        osti_id: int,
-        media_id: int,
-        file_path: PathLikeT,
-        query_params: str | None = None,
-    ):
+        
+    def __put_media_stream(self, osti_id: int, media_id: int, file_path: PathLikeT, query_params: str | None = None):
         """Replace a given media set with a new basis file.
         This will replace the previous media set. Intended for larger files
 
@@ -725,35 +696,18 @@ class Elink:
         # get the base filename or presume one
         filename = os.path.basename(file_path) or str(osti_id) + ".pdf"
 
-        with open(file_path, "rb") as f:
+        with open(file_path, 'rb') as f:
             m = MultipartEncoder(
-                fields={"file": (filename, f, mimetypes.guess_type(filename)[0])}
+                    fields={'file': (filename, f, mimetypes.guess_type(filename)[0] )}
             )
 
-            response = self._get_session().put(
-                f"{self.target}media/{osti_id}/{media_id}{query_params}",
-                headers={
-                    "Authorization": f"Bearer {self.token}",
-                    "Content-Type": m.content_type,
-                },
-                data=m,
-            )
+            response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
+                    headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
+                    data=m)
 
-                response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
-                        headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
-                        data=m)
-        else:
-            raise ValueError("File path is missing.")
-            
         return response
 
-    def __put_media_no_stream(
-        self,
-        osti_id: int,
-        media_id: int,
-        file_path: PathLikeT,
-        query_params: str | None = None,
-    ):
+    def __put_media_no_stream(self, osti_id: int, media_id: int, file_path: PathLikeT, query_params: str | None = None):
         """Replace a given media set with a new basis file.
         This will replace the previous media set
 
@@ -772,11 +726,9 @@ class Elink:
             IOError: other file-related errors
         """
 
-        response = self._get_session().put(
-            f"{self.target}media/{osti_id}/{media_id}{query_params}",
-            headers={"Authorization": f"Bearer {self.token}"},
-            files={"file": open(file_path, "rb")},
-        )
+        response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
+                headers = { "Authorization" : f"Bearer {self.token}"},
+                files={ 'file': open(file_path, 'rb') })
 
         return response
 

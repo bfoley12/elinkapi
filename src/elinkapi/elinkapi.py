@@ -5,7 +5,7 @@ from requests import Session
 from requests.adapters import HTTPAdapter
 import json
 from requests_toolbelt.multipart.encoder import MultipartEncoder
-from .exceptions import NotFoundException,ForbiddenException,UnauthorizedException,ServerException,ConflictException,BadRequestException
+from .exceptions import NotFoundException
 from .record import Record, RecordResponse
 from .revision import Revision
 from .revision_comparison import RevisionComparison

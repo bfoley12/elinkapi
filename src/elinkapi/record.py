@@ -155,7 +155,7 @@ class Record(BaseModel):
     """
     model_config = ConfigDict(validate_assignment=True)
 
-    osti_id: int = None
+    osti_id: Optional[int] = None
     workflow_status: Optional[str] = None
     access_limitations: Optional[List[str]] = None
     access_limitation_other: Optional[str] = None
@@ -195,7 +195,7 @@ class Record(BaseModel):
     pams_publication_status_other: Optional[str] = None
     pams_authors: Optional[str] = None
     pams_editors: Optional[str] = None
-    pams_product_sub_type: int = None
+    pams_product_sub_type: Optional[int] = None
     pams_patent_country_code: Optional[str] = None
     pams_transnational_patent_office: Optional[str] = None
     paper_flag: Optional[bool] = None
@@ -315,19 +315,19 @@ class RecordResponse(Record):
     Define the parameters of a Record as a response from either query or post/put requests, as 
     returned by the API.  Includes certain read-only values set administratively by the API.
     """
-    revision: int = None
-    added_by: int = None
-    edited_by: int = None
-    collection_type: str = None   
-    date_metadata_added: datetime = None
-    date_metadata_updated: datetime = None
-    date_submitted_to_osti_first: datetime = None
-    date_submitted_to_osti_last: datetime = None
-    date_released_first: datetime = None
-    date_released_last: datetime = None
-    date_valid_start: datetime = None
-    date_valid_end: datetime = None
-    sensitivity_flag: str = None
-    hidden_flag: bool = False
-    media: list[MediaInfo] = None
-    audit_logs: list[AuditLog] = None
+    revision: Optional[int] = None
+    added_by: Optional[int] = None
+    edited_by: Optional[int] = None
+    collection_type: Optional[str] = None   
+    date_metadata_added: Optional[datetime] = None
+    date_metadata_updated: Optional[datetime] = None
+    date_submitted_to_osti_first: Optional[datetime] = None
+    date_submitted_to_osti_last: Optional[datetime] = None
+    date_released_first: Optional[datetime] = None
+    date_released_last: Optional[datetime] = None
+    date_valid_start: Optional[datetime] = None
+    date_valid_end: Optional[datetime] = None
+    sensitivity_flag: Optional[str] = None
+    hidden_flag: Optional[bool] = False
+    media: Optional[list[MediaInfo]] = None
+    audit_logs: Optional[list[AuditLog]] = None

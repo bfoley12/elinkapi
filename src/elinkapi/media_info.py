@@ -1,7 +1,9 @@
-from pydantic import BaseModel, ConfigDict
-from typing import List
 import datetime
+
+from pydantic import BaseModel, ConfigDict
+
 from .media_file import MediaFile
+
 
 class MediaInfo(BaseModel):
     """
@@ -17,20 +19,21 @@ class MediaInfo(BaseModel):
 
     See MediaFile class for additional information on individual files or URLs making up this media set.
     """
+
     model_config = ConfigDict(validate_assignment=True)
 
-    media_id: int = None
-    revision: int = None
-    osti_id: int = None
-    status: str  = None
-    added_by: int = None
-    document_page_count: int = None
-    mime_type: str = None
-    media_title: str = None
-    media_location: str = None
-    media_source: str = None
-    date_added: datetime.datetime = None
-    date_updated: datetime.datetime = None
-    date_valid_start: datetime.datetime = None
-    date_valid_end: datetime.datetime = None
-    files: List[MediaFile] = None
+    media_id: int | None = None
+    revision: int | None = None
+    osti_id: int | None = None
+    status: str | None = None
+    added_by: int | None = None
+    document_page_count: int | None = None
+    mime_type: str | None = None
+    media_title: str | None = None
+    media_location: str | None = None
+    media_source: str | None = None
+    date_added: datetime.datetime | None = None
+    date_updated: datetime.datetime | None = None
+    date_valid_start: datetime.datetime | None = None
+    date_valid_end: datetime.datetime | None = None
+    files: list[MediaFile] | None = None

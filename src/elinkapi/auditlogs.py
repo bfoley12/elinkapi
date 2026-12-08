@@ -1,6 +1,7 @@
-from pydantic import BaseModel
-from typing import List
 import datetime
+
+from pydantic import BaseModel
+
 
 class AuditLog(BaseModel):
     """
@@ -9,11 +10,12 @@ class AuditLog(BaseModel):
 
     Indicates back-end processing of a given Record, generally with
     a list of one or more informative messages, a status value of
-    SUCCESS or FAIL for the operation, and the worker (type) 
+    SUCCESS or FAIL for the operation, and the worker (type)
     performing this processing (DOI, RELEASER, etc.)
     """
+
     # List of one or more messages relevant to this event
-    messages: List[str]
+    messages: list[str]
     # usually SUCCESS or FAIL
     status: str
     # the worker or process involved; e.g., DOI, RELEASER, VALIDATOR, etc

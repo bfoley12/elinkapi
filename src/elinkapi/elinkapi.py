@@ -1,10 +1,11 @@
 import json
 import mimetypes
 import os
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias, Union
+from typing import Any, Literal, Union
 from urllib.parse import urlencode
 
 import requests
+from pydantic import BaseModel
 from requests import Session
 from requests.adapters import HTTPAdapter
 from requests_toolbelt.multipart.encoder import MultipartEncoder
@@ -18,11 +19,7 @@ from .revision import Revision
 from .revision_comparison import RevisionComparison
 from .utils import Validation
 
-if TYPE_CHECKING:
-    from pydantic import BaseModel
-
-
-SubmissionState: TypeAlias = Literal["save", "submit"]
+SubmissionState = Literal["save", "submit"]
 
 
 PathLikeT = Union[str, "os.PathLike[str]"]
@@ -86,6 +83,15 @@ class Elink:
         """
         self.token = token
         self.target = target
+
+    @property
+    def target(self) -> str:
+        """Base API URL, stored without a trailing slash; each route supplies its own leading '/'."""
+        return self._target
+
+    @target.setter
+    def target(self, url: str) -> None:
+        self._target = url.rstrip("/")
 
     def _get_session(self):
         """
@@ -194,7 +200,7 @@ class Elink:
 
         Example:
         >>> query = api.query_records(title="Science", product_type = "JA")
-        >>> query.total_rows
+        >test_builds_query_string>> query.total_rows
         1738
         >>> for record in query:
         ...   print (record.title)
@@ -295,7 +301,7 @@ class Elink:
         record = self._convert_record(record=r, **kwargs)
         # post it as a new record
         response = self._get_session().post(
-            f"{self.target}records/{state}",
+            f"{self.target}/records/{state}",
             headers={
                 "Authorization": f"Bearer {self.token}",
                 "Content-Type": "application/json",
@@ -390,7 +396,7 @@ class Elink:
         record = self._convert_record(record=r, **kwargs)
         # send the UPDATE
         response = self._get_session().put(
-            f"{self.target}records/{osti_id}/{state}",
+            f"{self.target}/records/{osti_id}/{state}",
             headers={"Authorization": f"Bearer {self.token}"},
             json=json.loads(record.model_dump_json(exclude_none=True)),
         )
@@ -411,7 +417,7 @@ class Elink:
             Record - The metadata of the Record at the given revision number
         """
         response = self._get_session().get(
-            f"{self.target}records/revision/{osti_id}/at/{revision_number}",
+            f"{self.target}/records/revision/{osti_id}/at/{revision_number}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -435,7 +441,7 @@ class Elink:
             Record - The metadata of the Record on the given date
         """
         response = self._get_session().get(
-            f"{self.target}records/revision/{osti_id}/dated/{date}",
+            f"{self.target}/records/revision/{osti_id}/dated/{date}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -458,7 +464,7 @@ class Elink:
             RevisionHistory - All the metadata of the revisions of a record
         """
         response = self._get_session().get(
-            f"{self.target}records/revision/{osti_id}",
+            f"{self.target}/records/revision/{osti_id}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -478,7 +484,7 @@ class Elink:
             List[RevisionComparison]
         """
         response = self._get_session().get(
-            f"{self.target}records/revision/{osti_id}/compare/{left}/{right}",
+            f"{self.target}/records/revision/{osti_id}/compare/{left}/{right}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -497,7 +503,7 @@ class Elink:
             List[MediaInfo] - info on all the media associated with the osti_id
         """
         response = self._get_session().get(
-            f"{self.target}media/{osti_id}",
+            f"{self.target}/media/{osti_id}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -515,7 +521,7 @@ class Elink:
             Binary string that is the content associated with the media_file_id
         """
         response = self._get_session().get(
-            f"{self.target}media/file/{media_file_id}",
+            f"{self.target}/media/file/{media_file_id}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -571,8 +577,10 @@ class Elink:
         Validation.handle_response(response)
 
         return self._convert_response_to_media_info(response)
-        
-    def __post_media_stream(self, osti_id: int, file_path: PathLikeT, query_params: str | None = None):
+
+    def __post_media_stream(
+        self, osti_id: int, file_path: PathLikeT, query_params: str | None = None
+    ):
         """Attach the media found at the given filepath to the record associated
         with the given osti_id.
 
@@ -592,18 +600,25 @@ class Elink:
 
         # get a filename component from the path, or make a default
         filename = os.path.basename(file_path) or str(osti_id) + ".pdf"
-        with open(file_path, 'rb') as f:
+        with open(file_path, "rb") as f:
             m = MultipartEncoder(
-                    fields={'file': (filename, f, mimetypes.guess_type(filename)[0] )}
+                fields={"file": (filename, f, mimetypes.guess_type(filename)[0])}
             )
 
-            response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
-                    headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
-                    data=m)
+            response = self._get_session().post(
+                f"{self.target}/media/{osti_id}{query_params}",
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Content-Type": m.content_type,
+                },
+                data=m,
+            )
 
         return response
 
-    def __post_media_no_stream(self, osti_id: int, file_path: PathLikeT, query_params: PathLikeT | None = None):
+    def __post_media_no_stream(
+        self, osti_id: int, file_path: PathLikeT, query_params: PathLikeT | None = None
+    ):
         """Attach the media found at the given filepath to the record associated
         with the given osti_id.
 
@@ -622,12 +637,21 @@ class Elink:
             FileNotFoundError: if indicated file path is not found
             IOError: other file-related errors
         """
-        response = self._get_session().post(f'{self.target}media/{osti_id}{query_params}',
-                headers = { "Authorization" : f"Bearer {self.token}"},
-                files={ 'file': open(file_path, 'rb') })
+        response = self._get_session().post(
+            f"{self.target}/media/{osti_id}{query_params}",
+            headers={"Authorization": f"Bearer {self.token}"},
+            files={"file": open(file_path, "rb")},
+        )
         return response
 
-    def put_media(self, osti_id: int, media_id: int, file_path: PathLikeT, title: str | None = None, stream: bool = False):
+    def put_media(
+        self,
+        osti_id: int,
+        media_id: int,
+        file_path: PathLikeT,
+        title: str | None = None,
+        stream: bool = False,
+    ):
         """Replace a given media set with a new basis file.
         This will replace the previous media set. Both osti_id and media_id (of the set to replace)
         are required.
@@ -673,8 +697,14 @@ class Elink:
         Validation.handle_response(response)
 
         return self._convert_response_to_media_info(response)
-        
-    def __put_media_stream(self, osti_id: int, media_id: int, file_path: PathLikeT, query_params: str | None = None):
+
+    def __put_media_stream(
+        self,
+        osti_id: int,
+        media_id: int,
+        file_path: PathLikeT,
+        query_params: str | None = None,
+    ):
         """Replace a given media set with a new basis file.
         This will replace the previous media set. Intended for larger files
 
@@ -696,18 +726,29 @@ class Elink:
         # get the base filename or presume one
         filename = os.path.basename(file_path) or str(osti_id) + ".pdf"
 
-        with open(file_path, 'rb') as f:
+        with open(file_path, "rb") as f:
             m = MultipartEncoder(
-                    fields={'file': (filename, f, mimetypes.guess_type(filename)[0] )}
+                fields={"file": (filename, f, mimetypes.guess_type(filename)[0])}
             )
 
-            response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
-                    headers = { "Authorization" : f"Bearer {self.token}", 'Content-Type': m.content_type },
-                    data=m)
+            response = self._get_session().put(
+                f"{self.target}/media/{osti_id}/{media_id}{query_params}",
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Content-Type": m.content_type,
+                },
+                data=m,
+            )
 
         return response
 
-    def __put_media_no_stream(self, osti_id: int, media_id: int, file_path: PathLikeT, query_params: str | None = None):
+    def __put_media_no_stream(
+        self,
+        osti_id: int,
+        media_id: int,
+        file_path: PathLikeT,
+        query_params: str | None = None,
+    ):
         """Replace a given media set with a new basis file.
         This will replace the previous media set
 
@@ -726,9 +767,11 @@ class Elink:
             IOError: other file-related errors
         """
 
-        response = self._get_session().put(f'{self.target}media/{osti_id}/{media_id}{query_params}',
-                headers = { "Authorization" : f"Bearer {self.token}"},
-                files={ 'file': open(file_path, 'rb') })
+        response = self._get_session().put(
+            f"{self.target}/media/{osti_id}/{media_id}{query_params}",
+            headers={"Authorization": f"Bearer {self.token}"},
+            files={"file": open(file_path, "rb")},
+        )
 
         return response
 
@@ -749,7 +792,7 @@ class Elink:
         """
 
         response = self._get_session().delete(
-            f"{self.target}records/{osti_id}?reason={reason}",
+            f"{self.target}/records/{osti_id}?{urlencode({'reason': reason})}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -767,7 +810,7 @@ class Elink:
             int - the total number of rows removed
         """
         response = requests.delete(
-            f"{self.target}media/{osti_id}/{media_id}?reason={reason}",
+            f"{self.target}/media/{osti_id}/{media_id}?{urlencode({'reason': reason})}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 
@@ -787,7 +830,7 @@ class Elink:
             int - the total number of rows removed
         """
         response = self._get_session().delete(
-            f"{self.target}media/{osti_id}?reason={reason}",
+            f"{self.target}/media/{osti_id}?{urlencode({'reason': reason})}",
             headers={"Authorization": f"Bearer {self.token}"},
         )
 

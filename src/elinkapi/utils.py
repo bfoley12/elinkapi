@@ -1,3 +1,7 @@
+from pydantic import GetJsonSchemaHandler
+from pydantic_core import core_schema
+from typing import Self, Any
+from enum import StrEnum
 import re
 
 from .exceptions import (
@@ -58,3 +62,31 @@ class Validation:
             raise ServerException(
                 "ELINK service is not available or unknown connection error."
             )
+
+class DocStrEnum(StrEnum):
+    """Enables attaching documentation to values in a StrEnum
+
+    Ie.
+        ```python
+        class MyEnum(DocStrEnum):
+            FOO = ("foo", "a value in the enum of 'foo'")
+            # Can also drop the tuple grouping
+            BAR = "bar", "still a valid description"
+        ```
+    """
+    def __new__(cls, value: str, doc: str | None = None) -> Self:
+        obj = str.__new__(cls, value)
+        obj._value_ = value
+        obj.__doc__ = doc
+        return obj
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, cs: core_schema.CoreSchema, handler: GetJsonSchemaHandler
+    ) -> dict[str, Any]:
+        schema = handler.resolve_ref_schema(handler(cs))
+        schema["oneOf"] = [
+            {"const": m.value, **({"description": m.__doc__} if m.__doc__ else {})}
+            for m in cls
+        ]
+        return schema

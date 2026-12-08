@@ -1,5 +1,5 @@
-from pydantic import BaseModel, ConfigDict, field_validator
-from typing import List
+from pydantic import BaseModel, ConfigDict
+
 
 class RevisionComparison(BaseModel):
     model_config = ConfigDict(validate_assignment=True)

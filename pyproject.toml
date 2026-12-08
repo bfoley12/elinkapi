@@ -24,8 +24,8 @@ dependencies = [
     "requests_toolbelt"
 ]
 
-[project.optional-dependencies]
-development = ["twine", "build"]
+[dependency-groups]
+dev = ["twine", "build", "pytest"]
 
 [project.urls]
 Homepage = "https://github.com/doecode/elinkapi"

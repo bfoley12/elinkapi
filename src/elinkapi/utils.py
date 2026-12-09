@@ -1,8 +1,19 @@
-from pydantic import GetJsonSchemaHandler
-from pydantic_core import core_schema
-from typing import Self, Any
-from enum import StrEnum
+from contextvars import ContextVar
+from enum import Enum, StrEnum
+from typing import Any, Self
+import os
 import re
+import sys
+import warnings
+
+import pydantic
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    GetJsonSchemaHandler,
+    model_validator,
+)
+from pydantic_core import core_schema
 
 from .exceptions import (
     BadRequestException,
@@ -72,12 +83,21 @@ class DocStrEnum(StrEnum):
             FOO = ("foo", "a value in the enum of 'foo'")
             # Can also drop the tuple grouping
             BAR = "bar", "still a valid description"
+            # A third element marks the value deprecated
+            OLD = "old", "no longer in the E-Link schema", True
         ```
+
+    Deprecated values still validate, but models built on ``ElinkModel`` emit a
+    ``DeprecationWarning`` when one is used outside an API response.
     """
-    def __new__(cls, value: str, doc: str | None = None) -> Self:
+
+    deprecated: bool
+
+    def __new__(cls, value: str, doc: str | None = None, deprecated: bool = False) -> Self:
         obj = str.__new__(cls, value)
         obj._value_ = value
         obj.__doc__ = doc
+        obj.deprecated = deprecated
         return obj
 
     @classmethod
@@ -86,7 +106,11 @@ class DocStrEnum(StrEnum):
     ) -> dict[str, Any]:
         schema = handler.resolve_ref_schema(handler(cs))
         schema["oneOf"] = [
-            {"const": m.value, **({"description": m.__doc__} if m.__doc__ else {})}
+            {
+                "const": m.value,
+                **({"description": m.__doc__} if m.__doc__ else {}),
+                **({"deprecated": True} if m.deprecated else {}),
+            }
             for m in cls
         ]
         return schema

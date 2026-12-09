@@ -34,14 +34,15 @@ class Person(ElinkModel):
     """
 
     type: PersonType
-    first_name: str | None = None
-    middle_name: str | None = None
-    last_name: str
+    first_name: str | None = Field(default=None, max_length=50)
+    middle_name: str | None = Field(default=None, max_length=50)
+    last_name: str = Field(max_length=60)
     orcid: str | None = None
-    phone: str | None = None
+    phone: str | None = Field(default=None, max_length=30)
     email: list[str] = Field(default_factory=list)
     affiliations: list[Affiliation] = Field(default_factory=list)
     contributor_type: Contribution | None = None
+    osti_user_id: int | None = None
 
     def add_email(self, address: str):
         """

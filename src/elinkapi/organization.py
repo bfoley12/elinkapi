@@ -52,17 +52,26 @@ class Organization(ElinkModel):
     and/or "ror_id" value for this Organization.
 
     CONTRIBUTING Organizations should additionally supply a contributor_type value, as indicated by the contribution.Contribution
-    enumeration values.  Additionally SPONSOR Organizations may have one or more Identifier values associated, usually one or more contract
-    numbers (DOE or non-DOE).  See Identifier class for details on these values.  Only SPONSOR Organizations may have these values.
+    enumeration values.  Additionally SPONSOR Organizations may have one or more OrganizationIdentifier values associated, usually one or
+    more contract numbers (DOE or non-DOE) or award DOIs.  Only SPONSOR Organizations may have these values.
     """
 
-    model_config = ConfigDict(validate_assignment=True)
-
     type: OrganizationType
-    name: str | None = None
+    name: str | None = Field(default=None, max_length=800)
     contributor_type: Contribution | None = None
-    identifiers: list[Identifier] = Field(default_factory=list)
+    identifiers: list[OrganizationIdentifier] = Field(default_factory=list)
     ror_id: str | None = Field(default=None, pattern=Validation.ROR_ID_PATTERN)
+
+    @field_validator("identifiers", mode="before")
+    @classmethod
+    def _convert_identifiers(cls, value: Any) -> Any:
+        """Accept general Identifier instances for compatibility."""
+        if isinstance(value, list):
+            return [
+                OrganizationIdentifier.from_identifier(v) if isinstance(v, Identifier) else v
+                for v in value
+            ]
+        return value
 
     @model_validator(mode="after")
     def name_or_ror(self):
@@ -70,18 +79,16 @@ class Organization(ElinkModel):
             raise ValueError("Either name and/or ROR ID value is required.")
         return self
 
-    def add(self, item: Identifier):
+    def add(self, item: OrganizationIdentifier | Identifier):
         """
-        Add an identifier to this Organization.
+        Add an identifier to this Organization.  A general Identifier is accepted
+        for compatibility and converted, provided its type is an award DOI or
+        contract number.
         """
         if self.type is not None and self.type != OrganizationType.SPONSOR:
             raise ValueError("Only sponsoring organizations may specify identifiers.")
 
-        if item.type not in [
-            IdentifierType.AWARD_DOI,
-            IdentifierType.CONTRACT_NUMBER,
-            IdentifierType.DOE_CONTRACT_NUMBER,
-        ]:
-            raise ValueError("Identifier type not allowed as Organization identifier.")
+        if isinstance(item, Identifier):
+            item = OrganizationIdentifier.from_identifier(item)
 
         self.identifiers.append(item)

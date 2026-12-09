@@ -9,7 +9,11 @@ class IdentifierType(DocStrEnum):
     """
 
     AUTH_REVISION_NUMBER = "AUTH_REV"
-    AWARD_DOI = "AWARD_DOI"
+    AWARD_DOI = (
+        "AWARD_DOI",
+        "Only valid on SPONSOR organizations; use OrganizationIdentifierType.AWARD_DOI",
+        True,
+    )
     DOE_CONTRACT_NUMBER = "CN_DOE"
     CONTRACT_NUMBER = "CN_NONDOE"
     CODEN = "CODEN"
@@ -29,15 +33,13 @@ class IdentifierType(DocStrEnum):
     REFERENCE_NUMBER = "REF"
     REL_TRN = "REL_TRN"
     REPORT_NUMBER = "RN"
-    SCL = "SCL"
+    SCL = "SCL"  # added in 0.5.5; not yet in the published record schema
     TRN = "TRN"
     TVI = "TVI"
     USER_VERSION_NUMBER = "USER_VER"
     WORK_AUTHORIZATION_NUMBER = "WORK_AUTH"
     WORK_PROPOSAL_NUMBER = "WORK_PROP"
 
-    def __str__(self):
-        return str(self.value)
 
 class Identifier(ElinkModel):
     """
@@ -47,5 +49,5 @@ class Identifier(ElinkModel):
     """
 
     type: IdentifierType
-    value: str
+    value: str = Field(max_length=100)
 

@@ -1,17 +1,15 @@
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 
-from .utils import Validation
+from .utils import ElinkModel, Validation
 
 
-class Affiliation(BaseModel):
+class Affiliation(ElinkModel):
     """
     Data model for Person affiliations.
 
     Must contain one or both of "name" or "ror_id" values.
     "ror_id" is validated against a given pattern for proper format according to ror.org specifications.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     name: str | None = None
     ror_id: str | None = Field(default=None, pattern=Validation.ROR_ID_PATTERN)

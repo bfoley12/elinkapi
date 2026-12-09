@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+from pydantic import Field, StringConstraints, field_validator
 
 from .access_limitation import AccessLimitation
 from .auditlogs import AuditLog
@@ -29,6 +29,8 @@ class JournalType(str, Enum):
 
 
 class PAMSPublicationStatus(str, Enum):
+    """Deprecated: PAMS fields are not in the E-Link 2 record schema; removed in 0.7.0."""
+
     Published = "PUBLISHED"
     Other = "OTHER"
     Submitted = "SUBMITTED"
@@ -42,12 +44,16 @@ class PAMSPublicationStatus(str, Enum):
 
 
 class PAMSPatentStatus(str, Enum):
+    """Deprecated: PAMS fields are not in the E-Link 2 record schema; removed in 0.7.0."""
+
     Submitted = 1
     Pending = 2
     Granted = 3
 
 
 class PAMSProductSubType(str, Enum):
+    """Deprecated: PAMS fields are not in the E-Link 2 record schema; removed in 0.7.0."""
+
     JournalArticle = 1
     Book = 2
     BookChapter = 3
@@ -73,30 +79,30 @@ class PAMSProductSubType(str, Enum):
     TechnologyTechnique = 23
 
 
-class ProductType(str, Enum):
+class ProductType(DocStrEnum):
     """
     Indicates the type of product represented by this record.  Each product type may require or disallow certain fields; for example,
     JA requires a number of "journal-related" fields, while most other types disallow information in these fields.
     """
 
-    AccomplishmentReport = "AR"
-    Audiovisual = "AV"
-    Book = "B"
-    Conference = "CO"
-    Dataset = "DA"
-    FactSheet = "FS"
-    JournalArticle = "JA"
-    Miscellaneous = "MI"
-    Other = "OT"
-    Patent = "P"
-    ProgramDocument = "PD"
-    SoftwareManual = "SM"
-    ThesisDissertation = "TD"
-    TechnicalReport = "TR"
-    PatentApplication = "PA"
+    AccomplishmentReport = "AR", "Accomplishment Report"
+    Book = "B", "Book"
+    Conference = "CO", "Conference"
+    Dataset = "DA", "Dataset"
+    FactSheet = "FS", "Fact Sheet"
+    JournalArticle = "JA", "Journal Article"
+    Miscellaneous = "MI", "Miscellaneous"
+    Other = "OT", "Other"
+    Patent = "P", "Patent"
+    ProgramDocument = "PD", "Program Document"
+    SoftwareManual = "SM", "Software Manual"
+    ThesisDissertation = "TD", "Thesis/Dissertation"
+    TechnicalReport = "TR", "Technical Report"
+    PatentApplication = "PA", "Patent Application"
+    Audiovisual = "AV", "Audiovisual; not in the E-Link 2 record schema", True
 
 
-class WorkflowStatus(str, Enum):
+class WorkflowStatus(DocStrEnum):
     """
     Current processing state of a given revision/record.  Users generally submit in Saved ("SA"), SubmitReleasing ("SR"), or SubmitOSTI ("SO");
     for the latter state, automated workflow processes will move through the other states ultimately to Released ("R").  Revisions will

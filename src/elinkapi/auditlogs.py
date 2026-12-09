@@ -1,9 +1,9 @@
 import datetime
 
-from pydantic import BaseModel
+from .utils import ElinkResponseModel
 
 
-class AuditLog(BaseModel):
+class AuditLog(ElinkResponseModel):
     """
     Descriptive audit logging of processing states this record has
     undertaken during release.

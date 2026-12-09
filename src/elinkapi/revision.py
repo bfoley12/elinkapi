@@ -1,13 +1,11 @@
 import datetime
 
-from pydantic import BaseModel, ConfigDict
+from .utils import ElinkResponseModel
 
 from .record import WorkflowStatus
 
 
-class Revision(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
-
+class Revision(ElinkResponseModel):
     osti_id: int
     revision: int
     date_valid_start: datetime.datetime

@@ -1,7 +1,9 @@
 from enum import Enum
 from typing import List
 
-from pydantic import BaseModel, ConfigDict, field_validator, validate_call
+from pydantic import field_validator, validate_call
+
+from .utils import ElinkModel
 
 
 class GeolocationType(str, Enum):
@@ -18,12 +20,10 @@ class GeolocationType(str, Enum):
     POLYGON = "POLYGON"
 
 
-class Point(BaseModel):
+class Point(ElinkModel):
     """
     Represents a single POINT, or pair of latitude and longitude values, that makes up part of the geolocation.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     latitude: float
     longitude: float
@@ -49,13 +49,11 @@ class Point(BaseModel):
         return value
 
 
-class Geolocation(BaseModel):
+class Geolocation(ElinkModel):
     """
     Defines a particular geolocation point or area related to the associated record or product.  It is made up of a
     List of Point values (latitude, longitude pairs) making up the geolocation construct.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     type: GeolocationType | None = None
     label: str | None = None

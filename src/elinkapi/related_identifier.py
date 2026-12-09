@@ -1,9 +1,9 @@
-from enum import Enum
+from pydantic import Field
 
-from pydantic import BaseModel, ConfigDict
+from .utils import DocStrEnum, ElinkModel
 
 
-class RelatedIdentifierType(str, Enum):
+class RelatedIdentifierType(DocStrEnum):
     """
     Enumeration of each possible "type" of related identifier.
     """
@@ -30,7 +30,8 @@ class RelatedIdentifierType(str, Enum):
     RRID = "RRID"
 
 
-class RelatedIdentifierRelation(str, Enum):
+
+class RelatedIdentifierRelation(DocStrEnum):
     """
     Indicates the relationship of this related identifier to the
     record or product to which it is associated.
@@ -102,6 +103,7 @@ class RelatedIdentifierRelation(str, Enum):
 class RelatedIdentifier(BaseModel):
     model_config = ConfigDict(validate_assignment=True)
 
+class RelatedIdentifier(ElinkModel):
     type: RelatedIdentifierType
     relation: RelatedIdentifierRelation
     value: str

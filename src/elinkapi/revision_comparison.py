@@ -1,9 +1,7 @@
-from pydantic import BaseModel, ConfigDict
+from .utils import ElinkResponseModel
 
 
-class RevisionComparison(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
-
+class RevisionComparison(ElinkResponseModel):
     pointer: str
     left: str
     right: str

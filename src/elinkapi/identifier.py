@@ -1,9 +1,9 @@
-from enum import Enum
+from pydantic import Field
 
-from pydantic import BaseModel, ConfigDict
+from .utils import DocStrEnum, ElinkModel
 
 
-class IdentifierType(str, Enum):
+class IdentifierType(DocStrEnum):
     """
     Indicates the particular TYPE of this identifier.
     """
@@ -39,15 +39,12 @@ class IdentifierType(str, Enum):
     def __str__(self):
         return str(self.value)
 
-
-class Identifier(BaseModel):
+class Identifier(ElinkModel):
     """
     Different types of identifying numbers, including DOE contract numbers, report numbers, ISSN, ISBN, or other identifying numbers
     associated with the product or record.  Each element requires a "type" (enumerated by an Identifier.Type value) and the
     "value" of the identifier.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     type: IdentifierType
     value: str

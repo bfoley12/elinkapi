@@ -1,6 +1,6 @@
-from enum import Enum
+from .utils import DocStrEnum
 
-class Contribution(str, Enum):
+class Contribution(DocStrEnum):
     """
     Defines the type of contribution for each CONTRIBUTING Person or Organization involved in the
     associated Record or product.  Definitions of these types are available on the E-Link online

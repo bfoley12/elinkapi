@@ -1,11 +1,13 @@
 import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import Field
 
-from .media_file import MediaFile
+from .access_limitation import AccessLimitation
+from .media_file import MediaFile, UrlType
+from .utils import ElinkResponseModel
 
 
-class MediaInfo(BaseModel):
+class MediaInfo(ElinkResponseModel):
     """
     Information about an associated "media set" for this product.  A media set is defined as one or more
     files or URLs to full text, along with any derived content (such as OCR versions, text extracted from
@@ -19,8 +21,6 @@ class MediaInfo(BaseModel):
 
     See MediaFile class for additional information on individual files or URLs making up this media set.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     media_id: int | None = None
     revision: int | None = None

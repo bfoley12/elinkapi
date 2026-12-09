@@ -1,13 +1,13 @@
-from enum import Enum
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from .contribution import Contribution
-from .identifier import Identifier, IdentifierType
-from .utils import Validation
+from .identifier import Identifier
+from .utils import DocStrEnum, ElinkModel, Validation
 
 
-class OrganizationType(str, Enum):
+class OrganizationType(DocStrEnum):
     """
     Defines the TYPE of this Organization.
     """
@@ -16,7 +16,7 @@ class OrganizationType(str, Enum):
     CONTRIBUTING = "CONTRIBUTING"
     RESEARCHING = "RESEARCHING"
     SPONSOR = "SPONSOR"
-    PAMS_TD_INST = "PAMS_TD_INST"
+    PAMS_TD_INST = "PAMS_TD_INST", "Not in the E-Link 2 record schema", True
 
 
 class Organization(BaseModel):

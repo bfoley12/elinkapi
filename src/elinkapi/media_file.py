@@ -1,7 +1,10 @@
 import datetime
 from enum import Enum
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import Field, model_validator
+
+from .utils import ElinkResponseModel
 
 
 class UrlType(str, Enum):
@@ -9,7 +12,7 @@ class UrlType(str, Enum):
     OFFSITE_URL = "O"
 
 
-class MediaFile(BaseModel):
+class MediaFile(ElinkResponseModel):
     """
     Represents a particular full text file or URL associated with a
     MediaSet.
@@ -23,14 +26,11 @@ class MediaFile(BaseModel):
     media processing by the backend workers, as applicable to the
     media file type.
 
-    Any issues or failures during processing are usually detailed by the
-    processing_exceptions value.  The "status" is generally "DONE" for
+    The "status" is generally "DONE" for
     those that have completed processing successfully, but may be "OCR"
     indicating awaiting background OCR processing, or "FAIL" if the
     media file failed processing in some way.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     media_file_id: int | None = None
     media_id: int | None = None

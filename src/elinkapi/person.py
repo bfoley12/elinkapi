@@ -1,9 +1,10 @@
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from .affiliation import Affiliation
 from .contribution import Contribution
+from .utils import ElinkModel
 
 
 class PersonType(str, Enum):
@@ -22,7 +23,7 @@ class PersonType(str, Enum):
     PRINCIPAL_INVESTIGATOR = "SBIZ_PI"
 
 
-class Person(BaseModel):
+class Person(ElinkModel):
     """
     Class representing a particular Person involved in production, maintenance, or distribution of this
     product.  This includes authors, contributors, contact information, releasing official, and others.
@@ -31,8 +32,6 @@ class Person(BaseModel):
     person to the record.  For CONTRIBUTING type, it is expected the contributor_type to detail the type of
     contribution this person provided, defined by contribution.Contribution enumeration.
     """
-
-    model_config = ConfigDict(validate_assignment=True)
 
     type: PersonType
     first_name: str | None = None

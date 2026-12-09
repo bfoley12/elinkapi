@@ -13,12 +13,13 @@ class RelatedIdentifierType(DocStrEnum):
     UPC = "UPC"
     PURL = "PURL"
     PUBMED_ID = "PMID"
+    PUBMED_CENTRAL_ID = "PMCID"
     LSID = "LSID"
-    LISSN = "LISSIN"
+    LISSN = "LISSN"
     ISTC = "ISTC"
     ISSN = "ISSN"
-    ISGN = "ISGN"
     ISBN = "ISBN"
+    IGSN = "IGSN"
     HANDLE = "Handle"
     EISSN = "EISSN"
     EAN13 = "EAN13"
@@ -26,9 +27,15 @@ class RelatedIdentifierType(DocStrEnum):
     BIBCODE = "bibcode"
     ARXIV = "arXiv"
     ARK = "ARK"
-    CSTR = "CSTR"
-    RRID = "RRID"
+    URI = "URI"
+    UUID = "UUID"
+    W3ID = "w3id"
+    OTHER = "OTHER"
 
+    # not in the E-Link 2 record schema
+    CSTR = "CSTR", "Not in the E-Link 2 record schema", True
+    RRID = "RRID", "Not in the E-Link 2 record schema", True
+    ISGN = "ISGN", "Not in the E-Link 2 record schema", True
 
 
 class RelatedIdentifierRelation(DocStrEnum):
@@ -39,7 +46,6 @@ class RelatedIdentifierRelation(DocStrEnum):
 
     BasedOnData = "BasedOnData"
     Cites = "Cites"
-    Collects = "Collects"
     Compiles = "Compiles"
     Continues = "Continues"
     Describes = "Describes"
@@ -47,13 +53,8 @@ class RelatedIdentifierRelation(DocStrEnum):
     Finances = "Finances"
     HasComment = "HasComment"
     HasDerivation = "HasDerivation"
-    HasExpression = "HasExpression"
-    HasFormat = "HasFormat"
-    HasManifestation = "HasManifestation"
-    HasManuscript = "HasManuscript"
     HasMetadata = "HasMetadata"
     HasPart = "HasPart"
-    HasPreprint = "HasPreprint"
     HasRelatedMaterial = "HasRelatedMaterial"
     HasReply = "HasReply"
     HasReview = "HasReview"
@@ -61,7 +62,6 @@ class RelatedIdentifierRelation(DocStrEnum):
     IsBasedOn = "IsBasedOn"
     IsBasisFor = "IsBasisFor"
     IsCitedBy = "IsCitedBy"
-    IsCollectedBy = "IsCollectedBy"
     IsCommentOn = "IsCommentOn"
     IsCompiledBy = "IsCompiledBy"
     IsContinuedBy = "IsContinuedBy"
@@ -69,29 +69,23 @@ class RelatedIdentifierRelation(DocStrEnum):
     IsDerivedFrom = "IsDerivedFrom"
     IsDescribedBy = "IsDescribedBy"
     IsDocumentedBy = "IsDocumentedBy"
-    IsExpressionOf = "IsExpressionOf"
     IsFinancedBy = "IsFinancedBy"
     IsIdenticalTo = "IsIdenticalTo"
-    IsManifestationOf = "IsManifestationOf"
-    IsManuscriptOf = "IsManuscriptOf"
     IsMetadataFor = "IsMetadataFor"
     IsNewVersionOf = "IsNewVersionOf"
     IsObsoletedBy = "IsObsoletedBy"
     IsOriginalFormOf = "IsOriginalFormOf"
     IsPartOf = "IsPartOf"
-    IsPreprintOf = "IsPreprintOf"
     IsPreviousVersionOf = "IsPreviousVersionOf"
-    IsPublishedIn = "IsPublishedIn"
     IsReferencedBy = "IsReferencedBy"
     IsRelatedMaterial = "IsRelatedMaterial"
-    IsReployTo = "IsReplyTo"
+    IsReplyTo = "IsReplyTo"
     IsRequiredBy = "IsRequiredBy"
     IsReviewedBy = "IsReviewedBy"
     IsReviewOf = "IsReviewOf"
     IsSourceOf = "IsSourceOf"
     IsSupplementedBy = "IsSupplementedBy"
     IsSupplementTo = "IsSupplementTo"
-    IsTranslationOf = "IsTranslationOf"
     IsVariantFormOf = "IsVariantFormOf"
     IsVersionOf = "IsVersionOf"
     Obsoletes = "Obsoletes"
@@ -99,11 +93,26 @@ class RelatedIdentifierRelation(DocStrEnum):
     Requires = "Requires"
     Reviews = "Reviews"
 
+    # misspelled member name kept as an alias of IsReplyTo
+    IsReployTo = "IsReplyTo"
 
-class RelatedIdentifier(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
+    # not in the E-Link 2 record schema
+    Collects = "Collects", "Not in the E-Link 2 record schema", True
+    HasExpression = "HasExpression", "Not in the E-Link 2 record schema", True
+    HasFormat = "HasFormat", "Not in the E-Link 2 record schema", True
+    HasManifestation = "HasManifestation", "Not in the E-Link 2 record schema", True
+    HasManuscript = "HasManuscript", "Not in the E-Link 2 record schema", True
+    HasPreprint = "HasPreprint", "Not in the E-Link 2 record schema", True
+    IsCollectedBy = "IsCollectedBy", "Not in the E-Link 2 record schema", True
+    IsExpressionOf = "IsExpressionOf", "Not in the E-Link 2 record schema", True
+    IsManifestationOf = "IsManifestationOf", "Not in the E-Link 2 record schema", True
+    IsManuscriptOf = "IsManuscriptOf", "Not in the E-Link 2 record schema", True
+    IsPreprintOf = "IsPreprintOf", "Not in the E-Link 2 record schema", True
+    IsPublishedIn = "IsPublishedIn", "Not in the E-Link 2 record schema", True
+    IsTranslationOf = "IsTranslationOf", "Not in the E-Link 2 record schema", True
+
 
 class RelatedIdentifier(ElinkModel):
     type: RelatedIdentifierType
     relation: RelatedIdentifierRelation
-    value: str
+    value: str = Field(max_length=2_000)

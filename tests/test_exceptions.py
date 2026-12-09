@@ -87,3 +87,23 @@ def test_plain_text_sets_message():
 
 def test_none_text_defaults_from_status():
     assert NotFoundException(None).message == "Not Found"
+
+
+def test_schema_error_set_payload():
+    # shape of the ErrorSet definition in the E-Link 2 record schema
+    text = json.dumps({
+        "errors": [{
+            "status": "400",
+            "detail": "Title is required.",
+            "source": {"pointer": "/title"},
+            "meta": {"type": "required"},
+            "unexpected": "kept",
+        }]
+    })
+    exc = BadRequestException(text)
+    error = exc.get_errors()[0]
+    assert exc.message == "Title is required."
+    assert error.pointer == "/title"
+    assert error.meta == {"type": "required"}
+    assert error.extra == {"unexpected": "kept"}
+    assert str(error) == "message: Title is required. source: /title"

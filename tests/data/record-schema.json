@@ -1,0 +1,1778 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "E-Link 2 JSON Schema Definition for Record metadata",
+    "type": "object",
+    "anyOf":[
+        {"required":[
+            "errors"
+            ]
+        },
+        {"required":[
+            "title",
+            "access_limitations",
+            "publication_date",
+            "released_to_osti_date"
+        ]
+        }
+    ],
+    "description": "Defines the bibliographic metadata about a particular work or record.  Depending on product type, various elements are permitted, not permitted, or required.",
+    "properties": {
+      "osti_id": {
+        "type": "integer",
+        "description": "Unique identifier for OSTI record, only required for updates.",
+        "example": 9999
+      },
+      "revision": {
+        "type": "integer",
+        "readOnly": true,
+        "description": "Revision number (sequence) for this record.",
+        "example": 1
+      },
+      "workflow_status": {
+        "type": "string",
+        "enum": [
+          "R",
+          "SA",
+          "SR",
+          "SO",
+          "SF",
+          "SX",
+          "SV"
+        ],
+        "example": "SO",
+        "description": "Workflow status of current revision of record."
+      },
+      "access_limitations": {
+        "type": "array",
+        "description": "Access/distribution limitation codes to describe the distribution rules and limitations for this work.",
+        "example": [
+          "UNL",
+          "OPN"
+        ],
+        "items": {
+          "type": "string",
+          "maxLength": 5,
+          "enum": [
+            "UNL",
+            "OPN",
+            "CPY",
+            "OUO",
+            "PROT",
+            "PDOUO",
+            "ECI",
+            "PDSH",
+            "USO",
+            "LRD",
+            "NAT",
+            "NNPI",
+            "INTL",
+            "PROP",
+            "PAT",
+            "OTHR",
+            "CUI"
+          ]
+        }
+      },
+      "access_limitation_other": {
+        "type": "string",
+        "description": "Additional information about access/distribution limitation for this record, if needed. Required for CUI or PDOUO designations in distribution limitation. May contain information about the following: Special handling instructions, Copyright restrictions, Other criteria pertinent to the review, access/distribution limitation, announcement, and/or restriction of this STI product.",
+        "example": "Restricted to US Distribution Only by DOE Order."
+      },
+      "added_by": {
+        "type": "integer",
+        "readOnly": true,
+        "description": "E-Link user ID that initially entered this record.  Value internally maintained by E-Link.",
+        "example": 28931
+      },
+      "added_by_name": {
+        "type": "string",
+        "readOnly": true,
+        "description": "E-Link user name that initially entered this record.  Value internally maintained by E-Link.",
+        "example": "Neal Ensor"
+      },
+      "added_by_email": {
+        "type": "string",
+        "readOnly": true,
+        "description": "E-Link user account email that initially entered this record.  Value internally maintained by E-Link.",
+        "example": "ensorn@osti.gov"
+      },
+      "added_by_pams_user_id": {
+        "type": "string",
+        "readOnly": true,
+        "description": "(PAMS Only) PAMS registered user ID that entered this record.",
+        "example": "3ab33f88-7699-44c9-9668-a370c09646e5"
+      },
+      "announcement_codes": {
+        "type": "array",
+        "description": "List of announcement codes for this record.",
+        "example": [
+          "EDB",
+          "INIS"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "availability": {
+        "type": "string",
+        "description": "Describes record's availibility information",
+        "example": "Also available at https://sample.com/document/report.pdf"
+      },
+      "edition": {
+        "type": "string",
+        "maxLength": 10,
+        "example": 2023,
+        "description": "Edition number, as applicable to Books or other products."
+      },
+      "volume": {
+        "type": "string",
+        "maxLength": 68,
+        "example": 1,
+        "description": "A volume number as applicable, usually for journals or books."
+      },
+      "collection_type": {
+        "type": "string",
+        "readOnly": true,
+        "enum": [
+          "CHORUS",
+          "DOE_GRANT",
+          "DOE_LAB"
+        ],
+        "description": "Indicates the OSTI collection type originally creating this record. Maintained internally by E-Link.",
+        "example": "DOE_LAB"
+      },
+      "conference_information": {
+        "type": "string",
+        "description": "Describes the conference pertaining to this record, if any; usually name and / or location the event took place.",
+        "example": "ApacheCON 2019 discussion panel"
+      },
+      "conference_type": {
+        "type": "string",
+        "maxLength": 1,
+        "example": "O",
+        "description": "Code representing the type of conference-related work of this record. Generally, only applicable to CO type submissions."
+      },
+      "conference_title": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "Title of the conference.",
+        "example": "ApacheCON 2019 Developer Conference"
+      },
+      "conference_location": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "Location of the conference.",
+        "example": "Atlanta, GA"
+      },
+      "conference_date": {
+        "type" : "string",
+        "maxLength": 200,
+        "description": "Date conference took place.",
+        "example": "13-15 October 2026"
+      },
+      "contract_award_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Date contract for this record was awarded",
+        "example": "2012-02-19T00:00:00.000Z"
+      },
+      "country_publication_code": {
+        "type": "string",
+        "maxLength": 5,
+        "description": "Country of publication for this record",
+        "example": "US"
+      },
+      "cui_basic_categories": {
+        "type": "array",
+        "maxLength": 15,
+        "description": "For CUI marked records, one or more CUI \"Basic\" category code indicators.  See [examples in online help](https://www.osti.gov/elink/help#cui-categories).",
+        "items": {
+          "type" : "string"
+        },
+        "example": [
+          "APP",
+          "OPSEC"
+        ]
+      },
+      "cui_specified_categories": {
+        "type" : "array",
+        "maxLength": 15,
+        "description": "For CUI marked records, one or more CUI \"Specified\" category code indicators.  See [examples in online help](https://www.osti.gov/elink/help#cui-categories).",
+        "items": {
+          "type" : "string"
+        },
+        "example": [
+          "SP-BUDG",
+          "SP_FUND"
+        ]
+      },
+      "cui_rel_to": {
+        "type": "string",
+        "description":"The list of Coalition or International Tetragraph Codes and Trigraph Country Codes associated with the \"REL TO\" limited dissemination control. Only specified if \"REL TO\" is indicated in the CUI limited dissemination markings.  Only applicable to CUI marked records.",
+        "example" : "USA, GBR"
+      },
+      "cui_display_only" : {
+        "type": "string",
+        "description": "The list of Coalition or International Tetragraph Codes and Trigraph Country Codes associated with the \"DISPLAY ONLY\" limited dissemination control.  Only specified if \"DISPLAY ONLY\" is indicated in the CUI limited dissemination markings.  Only applicable to CUI marked records.",
+        "example": "USA"
+      },
+      "cui_limited_dissemination_controls" : {
+          "type": "array",
+          "maxLength": 15,
+          "description": "For CUI marked records, one or more CUI limited dissemination control code indicators.",
+          "items": {
+            "type": "string"
+          },
+          "example": [
+            "NOFORN"
+          ]
+      },
+      "dataset_type": {
+          "type": "string",
+          "maxLength": 30,
+          "enum": [
+            "Instrument"
+          ],
+          "description": "If submitted dataset is Instrument-based data, you may specify \"Instrument\" in this field."
+      },
+      "dataset_content": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional for datasets, to describe the content or basis of the information contained within this data set."
+      },
+      "date_metadata_added": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "description": "Date record first entered the OSTI system. Value internally maintained by E-Link.",
+        "example": "2023-09-22T18:31:32.043Z"
+      },
+      "date_metadata_updated": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "description": "Date of this revision of the record. Value internally maintained by E-Link.",
+        "example": "2020-04-02T12:33:17.553Z"
+      },
+      "date_submitted_to_osti_first": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "description": "Date record was first submitted to OSTI for publication. Maintained internally by E-Link.",
+        "example": "2019-04-04T08:25:12.234Z"
+      },
+      "date_submitted_to_osti_last": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "description": "Most recent date record information was submitted to OSTI.  Maintained internally by E-Link.",
+        "example": "2018-05-04T11:44:23.864Z"
+      },
+      "date_released_first": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "description": "Date this record was first released and fully completed. Maintained internally by E-Link."
+      },
+      "date_released_last" : {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "description": "Date this record was most recently released and fully completed. Maintained internally by E-Link."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description or abstract for this record. Required to have a value for grantee submissions.",
+        "example": "Information about a particular record, report, or other document, or executive summary or abstract of same."
+      },
+      "descriptors": {
+        "type": "array",
+        "description": "List of descriptor codes for this record",
+        "example": [
+          "ATMOSPHERE",
+          "ELECTRONS"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "doe_funded_flag": {
+        "type": "string",
+        "maxLength": 1,
+        "description": "Indicates if the record is primarily DOE-funded. Indicate Y for Yes, N for no, or leave blank/omit if unknown status.",
+        "example": "Y"
+      },
+      "doi": {
+        "type": "string",
+        "description": "The DOI for this record, if any.  Enter value if previously assigned a DOI for the record from an outside service.  If not supplied, OSTI may assign a DOI for the work for certain applicable record types.",
+        "example": "10.5072/2020/238479ax"
+      },
+      "doi_infix": {
+        "type": "string",
+        "description": "Any customized infix value for the DOI used when generating a DOI reference. The following characters should be avoided in the infix value: ;/?:@&=+$,.",
+        "example": "Climate2019"
+      },
+      "edited_by": {
+        "type": "integer",
+        "readOnly": true,
+        "description": "OSTI user ID making this revision of the metadata record. Value internally maintained by E-Link.",
+        "example": 112389
+      },
+      "edited_by_name": {
+        "type": "string",
+        "readOnly": true,
+        "description": "E-Link user name that created this revision of the metadata record. Value maintained by E-Link.",
+        "example": "Neal Ensor"
+      },
+      "edited_by_email": {
+        "type": "string",
+        "readOnly": true,
+        "description": "E-Link user email address that created this revision of the metadata record. Value maintained by E-Link.",
+        "example" : "ensorn@osti.gov"
+      },
+      "edited_by_pams_user_id": {
+        "type": "string",
+        "readOnly": true,
+        "description": "(PAMS Only) PAMS user ID that created this revision of the metadata record."
+      },
+      "edit_reason": {
+        "type": "string",
+        "example": "Modified title and authors.",
+        "description": "Value provided by user editing a record describing the reason for the edit."
+      },
+      "edit_source": {
+        "type": "string",
+        "readOnly": true,
+        "description": "Value determined based on type of edit and user performing the association.",
+        "example": "NORMAL_WEBFORM"
+      },
+      "geolocations": {
+        "type": "array",
+        "description": "List of geolocation references for this record.",
+        "items": {
+          "$ref": "#/definitions/Geolocation"
+        }
+      },
+      "format_information": {
+        "type": "string",
+        "description": "Information about the format of the product, including any operating system or program requirements for use of the data, as applicable.",
+        "example": "Originally Word Perfect 4.2 document"
+      },
+      "media_embargo_sunset_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Indicates date on which the document embargo ends, if applicable.",
+        "example": "7/6/2022"
+      },
+      "identifiers": {
+        "type": "array",
+        "description": "List of identifying numbers related to this record",
+        "items": {
+          "$ref": "#/definitions/Identifier"
+        }
+      },
+      "issue": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Issue number for journals or other applicable products if any.",
+        "example": 44
+      },
+      "journal_license_url": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "URL for information regarding the journal license for information",
+        "example": "https://journal-publishers.com/license/3.02/text"
+      },
+      "journal_name": {
+        "type": "string",
+        "maxLength": 250,
+        "description": "Name of journal publishing this information",
+        "example": "Proceedings of the National Academy of Sciences"
+      },
+      "journal_open_access_flag": {
+        "type": "string",
+        "maxLength": 1,
+        "description": "Indicates if the journal article is available in an open access journal, indicated as Y for open, N for not, or left blank/omitted if not applicable or unknown status.",
+        "example": "N"
+      },
+      "journal_type": {
+        "type": "string",
+        "maxLength": 2,
+        "description": "Specific sub-type of the journal article.  For product type JA only. Further qualifies the type of record.",
+        "example": "AM"
+      },
+      "keywords": {
+        "type": "array",
+        "description": "Concise set of key words for this record",
+        "example": [
+          "NUCLEAR",
+          "REACTIONS"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "languages": {
+        "type": "array",
+        "description": "Language codes for this record",
+        "default": "English",
+        "example": [
+          "English"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "audit_logs": {
+        "type": "array",
+        "readOnly": true,
+        "description": "Listing of any audit logs of actions taken and worker interactions performed on this metadata revision, if any.",
+        "items": {
+          "$ref": "#/definitions/AuditLog"
+        }
+      },
+      "media": {
+        "type": "array",
+        "readOnly": true,
+        "description": "Listing of any media and files associated with this record, along with various metadata information and status data for each.  Empty if no media is currently associated with this record.",
+        "items": {
+          "$ref": "#/definitions/MediaSet"
+        }
+      },
+      "opn_addressee": {
+        "type": "string",
+        "description": "For OpenNET records, the addressee information",
+        "example": "Forestall Bldg A-113"
+      },
+      "opn_declassified_date": {
+        "type": "string",
+        "description": "For OpenNET records, the date information was declassified",
+        "example": "03/02/2018"
+      },
+      "opn_declassified_status": {
+        "type": "string",
+        "description": "For OpenNET records, status of declassification of information",
+        "example": "N"
+      },
+      "opn_document_categories": {
+        "type": "array",
+        "description": "For OpenNET records, list of any document categories pertaining to this record",
+        "example": [
+          "Chemistry",
+          "Geothermal"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "opn_document_location": {
+        "type": "string",
+        "example": "US Department of Science, Office 201"
+      },
+      "opn_fieldoffice_acronym_code": {
+        "type": "string",
+        "maxLength": 10,
+        "example": "THX-1138"
+      },
+      "organizations": {
+        "type": "array",
+        "description": "List of organizations related to this record. For submissions, at least SPONSOR and RESEARCHING organization is required.",
+        "items": {
+          "$ref": "#/definitions/Organization"
+        }
+      },
+      "other_information": {
+        "type": "array",
+        "description": "Information useful to include in published announcements which is not suited for other fields.",
+        "example": [
+          "Published in Nature, Fall 2012"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "ouo_release_date": {
+        "description": "Date of OUO distribution limitation expiration if applicable.",
+        "type": "string",
+        "format": "date-time",
+        "example": "1997-05-09 10:23:44"
+      },
+      "paper_flag": {
+        "type": "boolean",
+        "description": "Indicates if OSTI has or had a paper copy of this product.",
+        "example": true
+      },
+      "patent_assignee": {
+        "description": "The holder of property rights to a patent.",
+        "type": "string",
+        "example": "United Property Holdings, LLC"
+      },
+      "patent_file_date": {
+        "description": "Date patent was filed with US Patent Office.",
+        "type": "string",
+        "format": "date",
+        "example": "2018-04-08T00:00:00.000Z"
+      },
+      "patent_priority_date": {
+        "type": "string",
+        "format": "date",
+        "example": "2004-07-12T00:00:00.000Z"
+      },
+      "pdouo_exemption_number": {
+        "type": "string",
+        "description": "Exception number for PDOUO distribution limitation records.  Multiple values may be delimited by semi-colons.",
+        "example": 278324
+      },
+      "persons": {
+        "type": "array",
+        "description": "List of persons (authors, contributors, etc.) related to this record. For submissions, at least one AUTHOR or CONTRIBUTING Person, along with a RELEASE contact, is required.",
+        "items": {
+          "$ref": "#/definitions/Person"
+        }
+      },
+      "product_size": {
+        "type": "string",
+        "maxLength": 50,
+        "description": "Information regarding physical size of media or report, if applicable.",
+        "example": "227 pages"
+      },
+      "product_type": {
+        "$ref": "#/definitions/ProductType"
+      },
+      "product_type_other": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Additional information for 'OTHER' product types.  Required if 'OT' product type is specified for this record.",
+        "example": "Preprint"
+      },
+      "prot_flag": {
+        "type": "string",
+        "maxLength": 5,
+        "description": "Indicates the type of protected data described by this record.  PROT must be specified in the distribution limitations.",
+        "example": "EPACT"
+      },
+      "prot_data_other": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Information regarding why the information is protected if not a CRADA product.",
+        "example": "PROTECTED"
+      },
+      "prot_release_date": {
+        "type": "string",
+        "format": "date",
+        "description": "The date on which data protections for this record will end.",
+        "example": "2023-07-23T00:00:00.000Z"
+      },
+      "publication_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Date of publication of this record.  For Thesis/Dissertation records, this may also be the completion date of the Thesis.  For Patents, the date the patent was issued or approved.",
+        "example": "2009-06-12T00:00:00.000Z"
+      },
+      "publication_date_text": {
+        "type": "string",
+        "description": "String representation of the publication date (e.g., Summer 2001)",
+        "example": "Winter 2012"
+      },
+      "publisher_information": {
+        "type": "string",
+        "maxLength": 400,
+        "description": "Publisher-specific information if applicable",
+        "example": "University Press, Volume III Spring 2001"
+      },
+      "record_category": {
+        "type": "integer",
+        "readOnly": true,
+        "example": 100,
+        "description": "Value calculated by OSTI for application distribution for most recently released revision of this record. Maintained internally by E-Link."
+      },
+      "related_doc_info": {
+        "type": "string",
+        "maxLength": 2255,
+        "deprecated": true,
+        "description": "Additional information regarding the document.  Considered historical or deprecated information, provided for access to historical data.  This field is NOT recommended for new submissions.",
+        "example": "Reprint Spring 2012"
+      },
+      "related_identifiers": {
+        "type": "array",
+        "description": "List of related identifiers connected to this record",
+        "items": {
+          "$ref": "#/definitions/RelatedIdentifier"
+        }
+      },
+      "released_to_osti_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Date record information was released to OSTI, as entered by releasing official.",
+        "example": "2019-06-03T00:00:00.000Z"
+      },
+      "releasing_official_comments": {
+        "type": "string",
+        "description": "Any comments made by the releasing official on the record.",
+        "example": "Final report due January 2021."
+      },
+      "report_period_end_date": {
+        "type": "string",
+        "format": "date",
+        "example": "2023-01-14T00:00:00.000Z"
+      },
+      "report_period_start_date": {
+        "type": "string",
+        "format": "date",
+        "example": "2023-01-05T00:00:00.000Z"
+      },
+      "report_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "F",
+          "B"
+        ],
+        "description": "The type(s) of information or frequency of reporting of information in this report."
+      },
+      "report_type_other": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Detail information about 'Other' report types.",
+        "example": "OTHERVALUE"
+      },
+      "sbiz_flag": {
+        "type": "string",
+        "maxLength": 6,
+        "description": "Indicates if this metadata is SBIR or STTR related.",
+        "example": [
+          "SBIR",
+          "STTR"
+        ]
+      },
+      "sbiz_phase": {
+        "type": "string",
+        "maxLength": 3,
+        "description": "A three-character field constrained to 'I', 'II', 'IIA', 'IIB', or 'III' indicating the phase of this SBIR/STTR report.",
+        "example": "IIB"
+      },
+      "sbiz_previous_contract_number": {
+        "type": "string",
+        "maxLength": 14,
+        "description": "The previous SBIR/STTR contract number if a Phase III SBIR/STTR report.",
+        "example": "SMPL-2023-1291"
+      },
+      "sbiz_release_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Date data protections on this SBIR/STTR record will expire."
+      },
+      "sensitivity_flag": {
+        "type": "string",
+        "readOnly": true,
+        "example": "U",
+        "enum": [
+          "H",
+          "S",
+          "U",
+          "X"
+            ],
+        "description": "Sensitivity value calculated by E-Link for released records only. Indicates sensitivity of most recently released revision of this record for distribution by OSTI. Maintained internally by E-Link."
+      },
+      "site_ownership_code": {
+        "type": "string",
+        "maxLength": 10,
+        "description": "Code of the DOE site submitting this document",
+        "example": "BNL"
+      },
+      "site_unique_id": {
+        "type": "string",
+        "description": "Site-specified unique accession number for this record",
+        "example": 89345
+      },
+      "site_url": {
+        "type": "string",
+        "description": "(DATASET product type only) The URL of the data set landing page, containing links to data set content or additional information as required."
+      },
+      "source_input_type": {
+        "type": "string",
+        "readOnly": true,
+        "description": "Value determined by submission type at record creation time.  Defines how E-Link record was first entered into the system.",
+        "example": "DOE_GRANT_WEBFORM"
+      },
+      "source_edit_type": {
+        "type": "string",
+        "readOnly": true,
+        "description": "Value determined by submission type for each edit or revision of a record. Changes on a per-revision basis.",
+        "example": "DOE_LAB_API"
+      },
+      "subject_category_code": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "description": "Set two-character subject category code values for this record",
+        "example": [
+          2,
+          31
+        ]
+      },
+      "subject_category_code_legacy": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "Political Science",
+          "Geosciences",
+          "Physics"
+        ],
+        "description": "Any legacy or historical subject category codes for this report"
+      },
+      "title": {
+        "type": "string",
+        "example": "Sample document title",
+        "description": "Title of record.  For Book Chapters, the title of the chapter."
+      }
+    },
+    "definitions": {
+      "Organization": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "name"
+            ]
+          },
+          {
+            "required": [
+              "ror_id"
+            ]
+          }
+        ],
+        "required":[
+            "type"
+        ],
+        "description": "Describes a particular organization associated with the bibliographic record.  Organizations may be author collaborations, sponsors, research laboratories, or contributors to the work, as indicated by their associated type.  For identification purposes, at least one of either 'name' or 'ror_id' is required for validation.  If ROR ID is specified, it will be validated against the ROR authority at OSTI.",
+        "example": {
+          "type": "SPONSOR",
+          "name": "Office of High Energy Physics",
+          "ror_id": "035m6g344",
+          "identifiers": [
+            {
+              "type": "CN_DOE",
+              "value": "AC01-90NE50043"
+            }
+          ]
+        },
+        "properties": {
+          "type": {
+            "$ref": "#/definitions/OrganizationType"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 800,
+            "description": "Name of the organization",
+            "example": "Quantum Physics of America, Inc."
+          },
+          "contributor_type": {
+            "$ref": "#/definitions/ContributorType",
+            "description": "Indicate the contribution made by this Organization.  Required for CONTRIBUTING 'type'.",
+            "example": "DataCollector"
+          },
+          "ror_id": {
+            "type": "string",
+            "description": "ROR ID for this organization, if any. This value will be validated against the ROR authority.",
+            "example": 31478740
+          },
+          "identifiers": {
+            "type": "array",
+            "description": "List of any identifiers for this Organization.  Only applicable to Sponsoring organizations.",
+            "items": {
+              "$ref": "#/definitions/OrganizationIdentifier"
+            },
+            "example": [
+              {
+                "type": "CN_DOE",
+                "value": "AC01-90NE50043"
+              }
+            ]
+          }
+        }
+      },
+      "OrganizationIdentifier": {
+        "type": "object",
+        "description": "One or more identifying numbers or references associated with this organization.  Please note that only sponsoring organizations may have associated identifier values.",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/definitions/OrganizationIdentifierType",
+            "example": "AWARD_DOI"
+          },
+          "value": {
+            "type": "string",
+            "description": "Indicates the value of this identifier.  May be validated according to its particular type.",
+            "example": "10.11578/289342"
+          }
+        }
+      },
+      "OrganizationIdentifierType": {
+        "type": "string",
+        "maxLength": 20,
+        "enum": [
+            "AWARD_DOI",
+            "CN_DOE",
+            "CN_NONDOE"
+        ],
+        "description": "Describe the type of identifier."
+      },
+      "ProductType": {
+        "type": "string",
+        "maxLength": 2,
+        "example": "TR",
+        "enum": [
+          "AR",
+          "B",
+          "CO",
+          "DA",
+          "FS",
+          "JA",
+          "MI",
+          "OT",
+          "P",
+          "PD",
+          "SM",
+          "TD",
+          "TR",
+          "PA"
+        ],
+        "description": "Define the type of product represented by this metadata information. Values presented *in italics* are considered Legacy types."
+      },
+      "OrganizationType": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Indicates type of organization.",
+        "enum": [
+          "AUTHOR",
+          "CONTRIBUTING",
+          "RESEARCHING",
+          "SPONSOR"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "required": [
+          "type",
+          "last_name"
+        ],
+        "description": "Information about a particular person involved in the production or maintenance of this record",
+        "properties": {
+          "type": {
+            "$ref": "#/definitions/PersonType"
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 50,
+            "description": "First (or 'Given') name of the person",
+            "example": "Sample"
+          },
+          "middle_name": {
+            "type": "string",
+            "maxLength": 50,
+            "description": "Middle name or initial of the person",
+            "example": "Q."
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Last (or 'Family') name of this person",
+            "example": "Person"
+          },
+          "email": {
+            "type": "array",
+            "maxLength": 256,
+            "description": "List of any email address(es) associated with this person.  Email addresses are validated to be well-formed.",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "persons@sample.org"
+            ]
+          },
+          "orcid": {
+            "type": "string",
+            "description": "ORCID (https://orcid.org/) value for this person.  ORCID values, if provided, must be of valid format.",
+            "example": "0000-0001-2345-6789"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Contact phone number for this person, if available. If provided, must be a valid phone number expression.",
+            "example": "(555) 860-9923"
+          },
+          "osti_user_id": {
+            "type": "integer",
+            "description": "OSTI-assigned identifier for this person, if any"
+          },
+          "contributor_type": {
+            "$ref": "#/definitions/ContributorType"
+          },
+          "affiliations": {
+            "type": "array",
+            "description": "List of any affiliations for this person.  At least one of either 'name' and/or 'ror_id' is required; if ROR ID is provided, the value will be validated against the OSTI ROR authority.",
+            "anyOf": [
+              {
+                "required": [
+                  "name"
+                ]
+              },
+              {
+                "required": [
+                  "ror_id"
+                ]
+              }
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Name of the institution or laboratory with which this person is affiliated.",
+                  "example": "Dutch Industries Research Laboratory, Oakland, CA"
+                },
+                "ror_id": {
+                  "type": "string",
+                  "description": "ROR ID of this affiliation, if any.  Will be validated against ROR organization authority if present.",
+                  "example": "02x0wxr53"
+                }
+              }
+            },
+            "example": [
+              {
+                "name": "ACME Corporation"
+              },
+              {
+                "name": "NOAA National Wather Service Office of Science and Technology Integration",
+                "ror_id": "02x0wxr53"
+              }
+            ]
+          }
+        }
+      },
+      "PersonType": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Indicates type of person.",
+        "enum": [
+          "AUTHOR",
+          "RELEASE",
+          "CONTACT",
+          "CONTRIBUTING",
+          "PROT_CE",
+          "PROT_RO",
+          "SBIZ_PI",
+          "SBIZ_BO"
+        ]
+      },
+      "ContributorType": {
+        "type": "string",
+        "maxLength": 25,
+        "description": "Describes the type of contribution to the work.  Required for Persons or Organizations of CONTRIBUTING type.",
+        "enum": [
+          "Chair",
+          "DataCollector",
+          "DataCurator",
+          "DataManager",
+          "Distributor",
+          "Editor",
+          "HostingInstitution",
+          "Producer",
+          "ProjectLeader",
+          "ProjectManager",
+          "ProjectMember",
+          "RegistrationAgency",
+          "RegistrationAuthority",
+          "RelatedPerson",
+          "Reviewer",
+          "ReviewAssistant",
+          "ReviewerExternal",
+          "RightsHolder",
+          "StatsReviewer",
+          "Supervisor",
+          "Translator",
+          "WorkPackageLeader",
+          "Other"
+        ]
+      },
+      "RelatedIdentifier": {
+        "type": "object",
+        "required": [
+          "type",
+          "relation",
+          "value"
+        ],
+        "description": "Identifies other resources that are related in some manner to this record",
+        "properties": {
+          "type": {
+            "type": "string",
+            "maxLength": 20,
+            "enum": [
+              "ARK",
+              "arXiv",
+              "bibcode",
+              "DOI",
+              "EAN13",
+              "EISSN",
+              "IGSN",
+              "ISBN",
+              "ISSN",
+              "ISTC",
+              "Handle",
+              "LISSN",
+              "LSID",
+              "OTHER",
+              "PMCID",
+              "PMID",
+              "PURL",
+              "UPC",
+              "URI",
+              "URL",
+              "URN",
+              "UUID",
+              "w3id"
+            ],
+            "description": "Identify the type of this related identifier",
+            "example": "DOI"
+          },
+          "relation": {
+            "$ref": "#/definitions/RelationType"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The value of the identifier",
+            "example": "10.11578/2020/28383"
+          }
+        }
+      },
+      "RelationType": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Indicates the relationship between this identifier and the source record.",
+        "enum": [
+          "BasedOnData",
+          "Cites",
+          "Compiles",
+          "Continues",
+          "Describes",
+          "Documents",
+          "Finances",
+          "HasComment",
+          "HasDerivation",
+          "HasMetadata",
+          "HasPart",
+          "HasRelatedMaterial",
+          "HasReply",
+          "HasReview",
+          "HasVersion",
+          "IsBasedOn",
+          "IsBasisFor",
+          "IsCitedBy",
+          "IsCommentOn",
+          "IsCompiledBy",
+          "IsContinuedBy",
+          "IsDataBasisFor",
+          "IsDerivedFrom",
+          "IsDescribedBy",
+          "IsDocumentedBy",
+          "IsFinancedBy",
+          "IsIdenticalTo",
+          "IsMetadataFor",
+          "IsNewVersionOf",
+          "IsObsoletedBy",
+          "IsOriginalFormOf",
+          "IsPartOf",
+          "IsPreviousVersionOf",
+          "IsReferencedBy",
+          "IsRelatedMaterial",
+          "IsReplyTo",
+          "IsRequiredBy",
+          "IsReviewedBy",
+          "IsReviewOf",
+          "IsSourceOf",
+          "IsSupplementedBy",
+          "IsSupplementTo",
+          "IsVariantFormOf",
+          "IsVersionOf",
+          "Obsoletes",
+          "References",
+          "Requires",
+          "Reviews"
+        ]
+      },
+      "Identifier": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "description": "Values of various identifying numbers, such as DOE contract number, product numbers, ISBN, ISSN, and other various forms of identifying markings or numbers pertaining to the product or metadata.",
+        "properties": {
+          "type": {
+            "$ref": "#/definitions/IdentifierType"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Value of this identifier",
+            "example": 9234782
+          }
+        }
+      },
+      "IdentifierType": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Describe the type of identifier",
+        "enum": [
+          "AUTH_REV",
+          "CN_DOE",
+          "CN_NONDOE",
+          "CODEN",
+          "DOE_DOCKET",
+          "EDB",
+          "ETDE_RN",
+          "INIS_RN",
+          "ISBN",
+          "ISSN",
+          "LEGACY",
+          "NSA",
+          "OPN_ACC",
+          "OTHER_ID",
+          "PATENT",
+          "PROJ_ID",
+          "PROP_REV",
+          "REF",
+          "REL_TRN",
+          "RN",
+          "TRN",
+          "TVI",
+          "USER_VER",
+          "WORK_AUTH",
+          "WORK_PROP"
+        ]
+      },
+      "Geolocation": {
+        "type": "object",
+        "required": [
+          "points"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "POINT",
+            "enum": [
+              "POINT",
+              "BOX",
+              "POLYGON"
+            ],
+            "description": "Describes the shape of this geolocation attribute. (Optional, type may be determined by examination of the points.) Single point in 'points' indicates this is a POINT; two points, indicating NW and SE location, indicate a BOX; any other number of points is assumed to be a POLYGON.  Note that POLYGONs should begin and end on the same point, in order to properly express a 'closed polygon' shape."
+          },
+          "label": {
+            "type": "string",
+            "description": "Optional place name for this location or set of geolocation points.",
+            "example": "Maryland coastal waters"
+          },
+          "points": {
+            "type": "array",
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "latitude": {
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "exclusiveMaximum": false,
+                  "exclusiveMinimum": false,
+                  "description": "Latitude of this point in the geolocation; limited to -90 to 90, inclusive.",
+                  "example": 38.75096
+                },
+                "longitude": {
+                  "type": "integer",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "exclusiveMaximum": false,
+                  "exclusiveMinimum": false,
+                  "example": -76.51239,
+                  "description": "Longitude of this point in the geolocation; limited to -180 to 180, inclusive."
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaFile": {
+        "type": "object",
+        "description": "Metadata information pertaining to a particular media resource associated with this product.  Contains information about its disposition, content, and processing state.  Each individual file is uniquely identified by its `MEDIA_FILE_ID` value.",
+        "properties": {
+          "media_file_id": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 983445,
+            "description": "Unique identifier for a given MEDIA FILE."
+          },
+          "media_id": {
+            "type": "integer",
+            "example": 233743,
+            "description": "Link to parent MEDIA SET ID."
+          },
+          "checksum": {
+            "type": "string",
+            "readOnly": true,
+            "example": "85a88fc60dab52214508631f3dd93f1ada3e6e8cd00d09a58608054d8e5ded38",
+            "description": "Calculated hash or checksum value of the physical file as applicable, from media processing."
+          },
+          "revision": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 1,
+            "description": "Revision number of this media file, associated with the MEDIA SET"
+          },
+          "parent_media_file_id": {
+            "type": "integer",
+            "example": 0,
+            "readOnly": true,
+            "description": "If non-zero, indicates unique MEDIA FILE ID this MEDIA FILE is derived from."
+          },
+          "status": {
+            "type": "string",
+            "example": "DONE",
+            "readOnly": true,
+            "description": "Indiciates current processing status for this MEDIA FILE.  Other values may indicate awaiting additional processing, such as 'OCR', pending text processing."
+          },
+          "media_type": {
+            "type": "string",
+            "readOnly": true,
+            "maxLength": 1,
+            "example": "T",
+            "description": "Indicates TYPE of media file, detected or set during media processing."
+          },
+          "url_type": {
+            "type": "string",
+            "maxLength": 1,
+            "readOnly": true,
+            "example": "L",
+            "enum": [
+              "L",
+              "O"
+            ],
+            "description": "Indicates if the file is LOCALLY HOSTED ('L') or OFF-SITE URL ('O')."
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "report.pdf",
+            "description": "Either the file name for local files, or URL path to off-site resource."
+          },
+          "mime_type": {
+            "type": "string",
+            "example": "application/pdf",
+            "readOnly": true,
+            "description": "Mime type describing the MEDIA FILE content."
+          },
+          "added_by_user_id": {
+            "type": "integer",
+            "example": 118678,
+            "readOnly": true,
+            "description": "Indicates the E-Link USER ID that attached this MEDIA FILE."
+          },
+          "media_source": {
+            "type": "string",
+            "example": "TEXT_FILE_EXTRACTION",
+            "readOnly": true,
+            "description": "Describes method of file production or association with this media set."
+          },
+          "file_size_bytes": {
+            "type": "integer",
+            "example": 993834,
+            "readOnly": true,
+            "description": "If local file, the file size in bytes."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "example": 77,
+            "readOnly": true,
+            "description": "For audio-visual media, the duration of the resource in seconds."
+          },
+          "document_page_count": {
+            "type": "integer",
+            "example": 22,
+            "readOnly": true,
+            "description": "For document-based media, the number of printed pages if applicable."
+          },
+          "subtitle_tracks": {
+            "type": "integer",
+            "example": 2,
+            "readOnly": true,
+            "description": "Indicates the number of subtitle tracks for audio-visual media."
+          },
+          "video_tracks": {
+            "type": "integer",
+            "example": 1,
+            "readOnly": true,
+            "description": "Indicates the number of video tracks in audio-visual media."
+          },
+          "pdf_version": {
+            "type": "string",
+            "example": "1.5",
+            "readOnly": true,
+            "description": "For PDF media files, indicates the version of PDF."
+          },
+          "pdfa_conformance": {
+            "type": "string",
+            "readOnly": true,
+            "description": "For PDF media that is PDF/A compliant, the conformance level, generally A, B, or U.",
+            "example": "A"
+          },
+          "pdfa_part": {
+            "type": "string",
+            "readOnly": true,
+            "description": "For PDF media that is PDF/A compliant, the level of compliance, as a value between 1 and 4.",
+            "example": 1
+          },
+          "pdfua_part": {
+            "type": "string",
+            "readOnly": true,
+            "example": 2,
+            "description": "For PDF media that is PDF/UA compliant, its compliance level, generally 1 or 2."
+          },
+          "date_file_added": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2012-08-33T15:33:22.504+00:00",
+            "description": "Indicates the date and time this media file was created."
+          },
+          "date_file_updated": {
+            "type": "string",
+            "readOnly": true,
+            "format": "date-time",
+            "example": "2013-04-22T18:33:28.234+00:00",
+            "description": "Indicates the last date and time this media file was modified."
+          }
+        }
+      },
+      "MediaSet": {
+        "type": "object",
+        "description": "Metadata about files associated with this product.  Summarizes the main media file associated with this product, usually an off-site URL or PDF uploaded to OSTI, with its state, URL if applicable, and other identifying state information pertaining to the media files as a group. Each media set is uniquely identified by its `MEDIA_ID` value.",
+        "properties": {
+          "media_id": {
+            "type": "integer",
+            "example": 233743,
+            "description": "Unique ID for this MEDIA SET."
+          },
+          "revision": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 3,
+            "description": "Revision number of this media association set."
+          },
+          "access_limitations": {
+            "type": "array",
+            "readOnly": true,
+            "description": "Distribution limitations are inherited from the parent metadata record at time of association.",
+            "maxLength": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNL",
+                "OPN",
+                "CPY",
+                "OUO",
+                "PROT",
+                "PDOUO",
+                "ECI",
+                "PDSH",
+                "USO",
+                "LRD",
+                "NAT",
+                "NNPI",
+                "INTL",
+                "PROP",
+                "PAT",
+                "OTHR",
+                "CUI"
+              ]
+            },
+            "example": [
+              "UNL"
+            ]
+          },
+          "osti_id": {
+            "type": "integer",
+            "example": 99238,
+            "readOnly": true,
+            "description": "Links to Record OSTI_ID value for a Media Set."
+          },
+          "status": {
+            "type": "string",
+            "example": "P",
+            "readOnly": true,
+            "description": "Indicate the current processing of the media file set. "
+          },
+          "added_by": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 34582,
+            "description": "Indicates user ID that added this media set."
+          },
+          "document_page_count": {
+            "readOnly": true,
+            "type": "integer",
+            "description": "Number of pages, if applicable, found in the processing of this file.",
+            "example": 23
+          },
+          "mime_type": {
+            "readOnly": true,
+            "type": "string",
+            "description": "MIME type description of the file content of this media file.  This value is set by OSTI media processing.",
+            "example": "application/pdf"
+          },
+          "media_title": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "PDF of technical report content",
+            "description": "Optional title provided for the given media set."
+          },
+          "media_location": {
+            "type": "string",
+            "readOnly": true,
+            "example": "L",
+            "enum": [
+              "L",
+              "O"
+            ],
+            "description": "Indicates if this media set's main content is LOCAL or OFF-SITE."
+          },
+          "media_source": {
+            "type": "string",
+            "example": "MEDIA_API_UPLOAD",
+            "readOnly": true,
+            "description": "Indicates the initial primary source of the media set."
+          },
+          "date_added": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "1992-03-08T11:23:44.123+00:00",
+            "description": "Date this media set was first created. (UTC)"
+          },
+          "date_updated": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2009-11-05T08:33:12.231+00:00",
+            "description": "Date this media set was most recently modified. (UTC)"
+          },
+          "date_valid_end": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "example": "2021-02-15T12:32:11.332+00:00",
+            "description": "If present, date and time when media association was removed or replaced. (UTC)"
+          },
+          "files": {
+            "type": "array",
+            "description": "Array of all files, including original submission of file or URL along with any derived files during processing of media.",
+            "items": {
+              "$ref": "#/definitions/MediaFile"
+            }
+          }
+        }
+      },
+      "ErrorSet": {
+        "type": "object",
+        "description": "Information about any processing or ingest errors from submissions.",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "example": {
+          "errors": [
+            {
+              "status": 400,
+              "detail": "PROT requires release date",
+              "source": [
+                {
+                  "pointer": "prot_release_date"
+                }
+              ]
+            },
+            {
+              "status": 400,
+              "detail": "PROT requires a protected type value",
+              "source": [
+                {
+                  "pointer": "prot_flag"
+                }
+              ]
+            },
+            {
+              "status": 400,
+              "detail": "Identifier is not a valid DOE contract Number.",
+              "source": [
+                {
+                  "pointer": "/organizations/0/identifiers/0/value"
+                }
+              ]
+            },
+            {
+              "status": 400,
+              "detail": "Release contact is required.",
+              "source": [
+                {
+                  "pointer": "persons"
+                }
+              ],
+              "meta": [
+                {
+                  "type": "RELEASE"
+                }
+              ]
+            },
+            {
+              "status": 400,
+              "detail": "Invalid ORCID value",
+              "source": [
+                {
+                  "pointer": "/persons/1/orcid"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "Error": {
+        "type": "object",
+        "description": "Describes an individual error condition present on an API submission, containing details of the HTTP response code, an error message description, and if applicable a pointer indicating JSON field in error.",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code of error response.",
+            "example": 400
+          },
+          "detail": {
+            "type": "string",
+            "description": "Detail error message of the issue.  Typically, this is the general error message describing the problem or issue.",
+            "example": "Contract number missing."
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "pointer": {
+                "type": "string",
+                "description": "JSON pointer indicating location in error.  May include multiple 'layers' of tags and indexes if applicable to child references.  Note that any such indicies are 0-based numbers.",
+                "example": "/identifiers/3/value"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Indicates a required type code or value pertaining to this error.  Usually this indicates a specific type or resource reference for the indicated error or field.",
+                "example": "SPONSOR"
+              }
+            }
+          }
+        }
+      },
+      "Revision": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/Record"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "date_valid_start": {
+            "type": "string",
+            "readOnly": true,
+            "format": "date-time",
+            "description": "Date (UTC) of this revision's inception."
+          },
+          "date_valid_end": {
+            "type": "string",
+            "readOnly": true,
+            "format": "date-time",
+            "description": "Date (UTC) the revision was replaced, if any; null indicates this record is the current version."
+          }
+        },
+        "description": "Previous version of a given Record, replaced by subsequent revisions"
+      },
+      "ValueDifference": {
+        "type": "object",
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Indicate the JSON pointer of the field in the metadata of both revisions containing the difference.",
+            "example": "/publication_date"
+          },
+          "left": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The value of the 'left side' revision for this field.  The type of this value varies between string, integer, or boolean, depending on the indicated field.",
+            "example": "2023-12-28"
+          },
+          "right": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The value of the 'right side' revision for this field.  The type of this value varies between string, integer, or boolean, depending on the indicated field.",
+            "example": "2022-01-18"
+          }
+        }
+      },
+      "RevisionComparison": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ValueDifference"
+        },
+        "description": "Contains a list of differences between compared revisions of a metadata, indicating where the same field's values vary between them."
+      },
+      "SubjectCategoryCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Subject category code value, to be used in record submission field subject_category_code array.",
+            "example": 99
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the subject category code.",
+            "example": "GENERAL AND MISCELLANEOUS"
+          },
+          "description": {
+            "type": "string",
+            "description": "Extended description of the subject category.",
+            "example": "Research interests of energy organizations in the areas of institutional management."
+          }
+        }
+      },
+      "CountryCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code value for this country.",
+            "example": "US"
+          },
+          "description": {
+            "type": "string",
+            "description": "The description or name of this country.",
+            "example": "United States"
+          }
+        }
+      },
+      "LanguageCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code for the language",
+            "example": "EN"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description or name of this language.",
+            "example": "English"
+          }
+        }
+      },
+      "VersionSummary": {
+        "type": "object",
+        "properties": {
+          "osti_id": {
+            "type": "integer",
+            "description": "OSTI ID of given record",
+            "example": 283923
+          },
+          "revision": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "The specific version number of a revision",
+            "example": 6
+          },
+          "date_valid_start": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "Date (UTC) of this revision's inception."
+          },
+          "date_valid_end": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "Date (UTC) the revision was replaced, if any; null indicates this record is the current version."
+          },
+          "workflow_status": {
+            "type": "string",
+            "enum": [
+              "R",
+              "SA",
+              "SR",
+              "SO",
+              "SF",
+              "SX",
+              "SV"
+            ],
+            "example": "R",
+            "readOnly": true,
+            "description": "Last status of this particular revision of the record."
+          }
+        }
+      },
+      "AuditLog": {
+        "type": "object",
+        "description": "Indicates status and information about back-end processing on a given metadata record.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "VALIDATOR",
+            "description": "Indicates the source of the status message, generally the backend process performing the action in question."
+          },
+          "audit_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2024-11-04T15:08:44.438Z",
+            "description": "Timestamp of the operation detailed in this audit log."
+          },
+          "status": {
+            "type": "string",
+            "example": "SUCCESS",
+            "description": "Indicates state or notification level of worker action detailed in this audit log.  Generally SUCCESS or FAIL, but may additionally indicate INFO, WARN, or ERROR status messages."
+          },
+          "messages": {
+            "type": "array",
+            "description": "One or more messages pertaining to the action taken or results of worker processing for this audit log.",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Validation Successful."
+            ]
+          }
+        }
+      }
+    }
+  }

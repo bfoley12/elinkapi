@@ -17,6 +17,8 @@ def test_version_is_exposed():
     "RevisionComparison", "Query", "AuditLog",
     "AccessLimitation", "JournalType", "ProductType", "PAMSPatentStatus",
     "PAMSProductSubType", "PAMSPublicationStatus", "WorkflowStatus",
+    "RecordResponse", "OrganizationIdentifier", "OrganizationIdentifierType",
+    "Contribution", "CollectionType", "DatasetType", "SensitivityFlag",
     "BadRequestException", "NotFoundException", "UnauthorizedException",
     "ForbiddenException", "ServerException", "ConflictException",
 ])

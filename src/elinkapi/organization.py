@@ -19,7 +19,33 @@ class OrganizationType(DocStrEnum):
     PAMS_TD_INST = "PAMS_TD_INST", "Not in the E-Link 2 record schema", True
 
 
-class Organization(BaseModel):
+class OrganizationIdentifierType(DocStrEnum):
+    """
+    Identifier types allowed on an Organization (SPONSOR organizations only).
+    """
+
+    AWARD_DOI = "AWARD_DOI", "DOI of the funding award"
+    DOE_CONTRACT_NUMBER = "CN_DOE", "DOE contract number"
+    CONTRACT_NUMBER = "CN_NONDOE", "Non-DOE contract number"
+
+
+class OrganizationIdentifier(ElinkModel):
+    """
+    An award DOI or contract number belonging to a SPONSOR Organization.
+    """
+
+    type: OrganizationIdentifierType
+    value: str
+
+    @classmethod
+    def from_identifier(cls, item: Identifier) -> "OrganizationIdentifier":
+        """Convert a general Identifier, if its type is allowed on an Organization."""
+        if item.type.value not in {t.value for t in OrganizationIdentifierType}:
+            raise ValueError("Identifier type not allowed as Organization identifier.")
+        return cls(type=item.type.value, value=item.value)
+
+
+class Organization(ElinkModel):
     """
     Represents an Organzation related to the associated record or product.  The "type" indicates the association of the organization
     to the metadata; one of AUTHOR, CONTRIBUTING, RESEARCHING, SPONSOR, etc. as defined in Organization.Type enumeration, and a "name"

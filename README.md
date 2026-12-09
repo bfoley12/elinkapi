@@ -20,6 +20,7 @@
       - [Removing Media from a Record](#removing-media-from-a-record)
       - [Compare Two Revision Histories](#compare-two-revision-histories)
       - [Searching and pagination](#searching-and-pagination)
+      - [Schema compatibility and deprecations](#schema-compatibility-and-deprecations)
   - [Method Documentation](#method-documentation)
     - [Configuration](#configuration)
     - [Records](#records)
@@ -331,6 +332,28 @@ for record in query:
 
 Searches are limited via keywords specified in the query_records method call.  Search term fields and further information is available in 
 the [online API documentation](https://www.osti.gov/elink2api/#operation/getRecords).
+
+#### Schema compatibility and deprecations<a id="schema-compatibility-and-deprecations"></a>
+The data models follow the [E-Link 2 record schema](https://www.osti.gov/elink2api/record-schema).
+A copy is vendored at `tests/data/record-schema.json`, and `tests/test_schema_drift.py` fails
+when the models and the schema disagree. To pick up upstream changes:
+
+```shell
+uv run python scripts/fetch_record_schema.py   # refresh the vendored schema
+uv run pytest tests/test_schema_drift.py       # lists every field or value to add or deprecate
+```
+
+Fields and enumeration values that the schema no longer defines are kept for one release
+and emit a `DeprecationWarning` when set on a record you send. Records parsed from API
+responses never warn, since older records may carry legacy values. To find deprecated
+usage in your own code, run with warnings enabled:
+
+```shell
+python -W error::DeprecationWarning your_script.py
+```
+
+Fields the package does not model yet are kept on the record (`extra="allow"`), so a
+record fetched from E-Link and sent back is not stripped of them.
 
 ## Method Documentation<a id="method-documentation"></a>
 
@@ -742,14 +765,15 @@ descriptions and uses of each of the provided value sets and where they apply.  
 from elinkapi import AccessLimitation, ProductType
 
 >>> AccessLimitation.UNL
-<AccessLimitation.UNL: 'Unlimited'>
->>> AccessLimitation.UNL.name
-'UNL'
+<AccessLimitation.UNL: 'UNL'>
+>>> AccessLimitation.UNL.__doc__
+'Unlimited announcement'
+>>> AccessLimitation.SBIR.deprecated
+True
 >>> help(AccessLimitation)
-Help on class AccessLimitation in module elinkapi.record:
+Help on class AccessLimitation in module elinkapi.access_limitation:
 
-class AccessLimitation(enum.Enum)
- |  AccessLimitation(value, names=None, *, module=None, qualname=None, type=None, start=1, boundary=None)
+class AccessLimitation(elinkapi.utils.DocStrEnum)
  |  
  |  Access limitations, or distribution limitations, describe the intended audience
  |  or any restrictions to be placed upon the distribution of this product's metadata
@@ -770,33 +794,37 @@ of these (indicated in descriptions below) are legacy or historical in context, 
 
 Most access limitations beyond UNL will require additional information for definitions in other required fields. Note that only certain combinations of access limitations are valid; sensitive limitations such as PROT, OUO, and the like may not be combined with UNL, for example.
 
-CUI access limitation must be specified alone, and additional CUI markings designated in the access_limitation_other field.
+CUI access limitation must be specified alone, with its markings in the cui_basic_categories and/or cui_specified_categories fields (and
+cui_limited_dissemination_controls if applicable).  ECI, PROT, PAT, LRD, and PDOUO require OUO to be additionally specified.
 
-For these enumerations, the Name is also the code value in the Record access_limitations array.
+For these enumerations, the Name is also the code value in the Record access_limitations array.  Values marked deprecated are not in the
+E-Link 2 record schema: they still parse on records returned by the API, but emit a DeprecationWarning when sent.
 
 | Name | Description |
 | -- | -- |
-| AT | Applied Technology (legacy) |
-| UNL| Unlimited |
-| OPN | Opennet |
-| CPY | Copyrighted Information |
+| UNL | Unlimited announcement |
+| OPN | OpenNET; requires opn_declassified_status, opn_declassified_date, identifier of type OPN_ACC |
+| CPY | Copyright restriction on part or all of the contents of this product |
 | CUI | Controlled Unclassified Information |
-| OUO | Official Use Only |
-| ECI | Export-controlled Information |
-| SSI | Security sensitive information |
-| PROT | Protected data |
-| PAT | Patented information |
-| LRD | Limited Rights Data |
-| PDOUO | Program-determined OUO |
-| NNPI | Naval Navication Propulsion Information |
-| INTL | International Data |
-| ILLIM | International (legacy) |
-| ILUSO | International (legacy) |
+| OUO | Official Use Only (often combined with other limited values) |
+| ECI | Export-controlled information; requires pdouo_exemption_number |
+| PROT | Protected data (e.g., CRADA); requires prot_flag and pdouo_exemption_number |
+| PAT | Patented information; requires pdouo_exemption_number |
+| LRD | Limited Rights Data; requires pdouo_exemption_number |
+| PDOUO | Program-determined OUO; requires pdouo_exemption_number |
+| NNPI | Naval Nuclear Propulsion Info |
+| INTL | International data |
+| USO | Listed in the schema without a description |
+| NAT | Listed in the schema without a description |
 | OTHR | Other/unknown (legacy) |
 | PDSH | Program Directed Sensitive (legacy) |
 | PROP | Protected (legacy) |
-| SBIR | SBIR |
-| STTR | STTR |
+| AT | Applied Technology (legacy; deprecated) |
+| SSI | Security sensitive information (deprecated; not in the schema enum) |
+| ILLIM | International (legacy; deprecated) |
+| ILUSO | International (legacy; deprecated) |
+| SBIR | SBIR (deprecated; use sbiz_flag) |
+| STTR | STTR (deprecated; use sbiz_flag) |
 
 ### Journal Type<a id="journal-type"></a>
 
@@ -812,6 +840,8 @@ ProductType JA.
 | PublishedAcceptedManuscript | PM | CHORUS/Crossref published accepted manuscript |
 
 ### PAMS Publication Status<a id="pams-publication-status"></a>
+
+**Deprecated; removed in 0.7.0.** The PAMS fields are not in the E-Link 2 record schema.
 
 Specific values for DOE-PAMS related data products only.  Details publication status of the PAMS work.
 
@@ -830,6 +860,8 @@ Specific values for DOE-PAMS related data products only.  Details publication st
 
 ### PAMS Patent Status<a id="pams-patent-status"></a>
 
+**Deprecated; removed in 0.7.0.** The PAMS fields are not in the E-Link 2 record schema.
+
 Specific values for DOE-PAMS related patent data only.  Provides state information of the patent.
 
 | Name | Value |
@@ -839,6 +871,8 @@ Specific values for DOE-PAMS related patent data only.  Provides state informati
 | Granted | 3 |
 
 ### PAMS Product Sub Type<a id="pams-product-sub-type"></a>
+
+**Deprecated; removed in 0.7.0.** The PAMS fields are not in the E-Link 2 record schema.
 
 Specific values for DOE-PAMS records only.  Further defines the type of PAMS data record.
 
@@ -889,6 +923,7 @@ JA requires a number of "journal-related" fields, while most other types disallo
 | ThesisDissertation | TD |
 | TechnicalReport | TR |
 | PatentApplication | PA |
+| Audiovisual (deprecated; not in the schema) | AV |
 
 ### Workflow Status<a id="workflow-status"></a>
 

@@ -1,4 +1,4 @@
-from typing import ClassVar
+from typing import Any, ClassVar
 import json
 
 HTTP_STATUS_CODES = {
@@ -18,29 +18,44 @@ class Error:
     """
     status: int | None = None
     detail: str | None = None
-    source: str | None = None
-    meta: str | None = None
+    source: dict[str, Any] | str | None = None
+    meta: dict[str, Any] | str | None = None
 
-    def __init__(self, status: int | None = None, detail: str | None = None, source: str | None = None, meta: str | None = None):
+    def __init__(
+        self,
+        status: int | None = None,
+        detail: str | None = None,
+        source: dict[str, Any] | str | None = None,
+        meta: dict[str, Any] | str | None = None,
+        **extra: Any,
+    ):
         self.status = status
         self.detail = detail
         self.source = source
         self.meta = meta
+        self.extra = extra
+
+    @property
+    def pointer(self) -> str | None:
+        """JSON pointer to the field this error refers to, if any."""
+        if isinstance(self.source, dict):
+            return self.source.get("pointer")
+        return self.source
 
     def get_status(self) -> int | None:
         return self.status
     def get_detail(self) -> str| None:
         return self.detail
-    def get_source(self) -> str | None:
+    def get_source(self) -> dict[str, Any] | str | None:
         return self.source
-    def get_meta(self) -> str | None:
+    def get_meta(self) -> dict[str, Any] | str | None:
         return self.meta
-    
+
     def __repr__(self) -> str:
-        return f'message: {self.detail} source: {self.source}'
-    
+        return f'message: {self.detail} source: {self.pointer}'
+
     def __str__(self) -> str:
-        return f'message: {self.detail} source: {self.source}'
+        return f'message: {self.detail} source: {self.pointer}'
 
 # Define some helpfully-named Exceptions for API issues
 class APIException(Exception):
@@ -70,7 +85,9 @@ class APIException(Exception):
                     details = []
 
                     for error in json_response['errors']:
-                        details.append(error['detail'])
+                        if not isinstance(error, dict):
+                            continue
+                        details.append(str(error.get('detail', '')))
                         self.errors.append(Error(**error))
                     # message is in the details
                     self.message = ", ".join(details)

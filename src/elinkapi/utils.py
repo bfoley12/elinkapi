@@ -114,3 +114,110 @@ class DocStrEnum(StrEnum):
             for m in cls
         ]
         return schema
+
+
+# Set while an API response is being parsed, so data the server returns
+# (which may legitimately carry legacy values) does not raise warnings.
+_PARSING_RESPONSE: ContextVar[bool] = ContextVar("_PARSING_RESPONSE", default=False)
+
+
+# trailing separator so a sibling directory (e.g. "elinkapi_extras") isn't internal
+_INTERNAL_DIRS = (
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), ""),
+    os.path.join(os.path.dirname(os.path.abspath(pydantic.__file__)), ""),
+)
+
+
+def _caller_stacklevel() -> int:
+    """
+    Stack level of the first frame outside elinkapi and pydantic, so a warning
+    points at user code whether it came from construction or assignment.
+    """
+    frame, level = sys._getframe(1), 1
+    while frame is not None and frame.f_code.co_filename.startswith(_INTERNAL_DIRS):
+        frame, level = frame.f_back, level + 1
+    return level
+
+
+def warn_deprecated(what: str) -> None:
+    """Issue a DeprecationWarning unless an API response is being parsed."""
+    if not _PARSING_RESPONSE.get():
+        warnings.warn(what, DeprecationWarning, stacklevel=_caller_stacklevel())
+
+
+def _deprecated_members(value: Any):
+    """Yield every deprecated enum member in a field value (scalar or list)."""
+    items = value if isinstance(value, (list, tuple, set)) else [value]
+    for item in items:
+        if isinstance(item, Enum) and getattr(item, "deprecated", False):
+            yield item
+
+
+def _describe(member: Enum) -> str:
+    return (
+        f"{type(member).__name__}.{member.name} ({member.value!r}) is deprecated: "
+        f"{member.__doc__ or 'not in the E-Link 2 record schema'}"
+    )
+
+
+class ElinkModel(BaseModel):
+    """
+    Base for every E-Link data model.
+
+    * ``extra="allow"`` keeps fields this package does not model yet, so a
+      record fetched from the API and sent back is not silently stripped.
+      Building a model yourself with fields it does not define (usually a
+      typo) emits a ``UserWarning``, since those fields are sent as-is.
+    * Setting a field marked ``Field(deprecated=...)``, or using an enum value
+      marked deprecated, emits a ``DeprecationWarning`` once: on construction
+      for the fields given, and on assignment for the field assigned.
+
+    None of these warnings fire while an API response is being parsed.
+    """
+
+    model_config = ConfigDict(validate_assignment=True, extra="allow")
+
+    def _warn_for_field(self, name: str) -> None:
+        info = type(self).model_fields.get(name)
+        if info is not None and info.deprecated:
+            warn_deprecated(f"{type(self).__name__}.{name} is deprecated: {info.deprecated}")
+        # read through __dict__ so deprecated fields don't also trigger pydantic's warning
+        for member in _deprecated_members(self.__dict__.get(name)):
+            warn_deprecated(_describe(member))
+
+    def model_post_init(self, context: Any, /) -> None:
+        # runs once per construction (not on assignment), inside validation,
+        # so nested models parsed from a response see _PARSING_RESPONSE
+        if _PARSING_RESPONSE.get():
+            return
+        for name in self.model_fields_set:
+            self._warn_for_field(name)
+        if self.model_extra:
+            warnings.warn(
+                f"{type(self).__name__} got field(s) it does not define: "
+                f"{sorted(self.model_extra)}; they will be sent to E-Link as-is",
+                UserWarning,
+                stacklevel=_caller_stacklevel(),
+            )
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+        if name in type(self).model_fields and not _PARSING_RESPONSE.get():
+            self._warn_for_field(name)
+
+
+class ElinkResponseModel(ElinkModel):
+    """
+    Base for models parsed from API responses. Validation, including of nested
+    models, runs without deprecation warnings: the server may return legacy
+    values on older records.
+    """
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _parse_quietly(cls, data: Any, handler):
+        token = _PARSING_RESPONSE.set(True)
+        try:
+            return handler(data)
+        finally:
+            _PARSING_RESPONSE.reset(token)

@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
+from .access_limitation import AccessLimitation
 from .auditlogs import AuditLog
 from .geolocation import Geolocation
 from .identifier import Identifier
@@ -11,55 +12,7 @@ from .media_info import MediaInfo
 from .organization import Organization
 from .person import Person
 from .related_identifier import RelatedIdentifier
-
-
-class AccessLimitation(str, Enum):
-    """
-    Access limitations, or distribution limitations, describe the intended audience
-    or any restrictions to be placed upon the distribution of this product's metadata
-    and/or related full text.  This may range from UNL (Unlimited), being essentially
-    no restriction, to various levels of limited audience notations as desired.
-
-    Note that many combinations are disallowed as conflicting; UNL may not be
-    combined with most others, for example, while OUO is often combined with various
-    other levels (e.g., PROT, SSI, etc.)
-
-    Some values are intended for legacy or historical records only, as indicated in
-    the descriptions (AT, ILLIM, etc.)
-    """
-
-    AT = "Applied Technology (legacy)"
-    UNL = "Unlimited"
-    OPN = "Opennet"
-    CPY = "Copyright"
-    CUI = "Controlled Unclassified Information"
-    OUO = "Official Use Only"
-    ECI = "Export-controlled Information"
-    SSI = "Security sensitive information"
-    PROT = "Protected data"
-    PAT = "Patented information"
-    LRD = "Limited Rights Data"
-    PDOUO = "Program-determined OUO"
-    NNPI = "Naval Navication Propulsion Information"
-    INTL = "International Data"
-    ILLIM = "International (legacy)"
-    ILUSO = "International (legacy)"
-    OTHR = "Other/unknown (legacy)"
-    PDSH = "Program Directed Sensitive (legacy)"
-    PROP = "Protected (legacy)"
-    SBIR = "SBIR"
-    STTR = "STTR"
-
-
-
-def _validate_access_limitation(value: str) -> str:
-    if value not in AccessLimitation.__members__:
-        raise ValueError(f"Unknown Access Limitation value: {value}")
-    return value
-
-
-# Access limitations are sent by enum *name* (e.g. "UNL"), not by value ("Unlimited").
-AccessLimitationCode = Annotated[str, AfterValidator(_validate_access_limitation)]
+from .utils import DocStrEnum, ElinkModel, ElinkResponseModel
 
 
 class JournalType(str, Enum):

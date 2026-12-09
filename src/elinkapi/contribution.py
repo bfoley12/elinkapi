@@ -7,7 +7,7 @@ class Contribution(DocStrEnum):
     API documentation at https://www.osti.gov/elink2api/#tag/person_model 
     """
     Chair="Chair"
-    ContactPerson="ContactPerson"
+    ContactPerson = "ContactPerson", "Not in the E-Link 2 record schema", True
     DataCollector="DataCollector"
     DataCurator="DataCurator"
     DataManager="DataManager"
@@ -18,17 +18,17 @@ class Contribution(DocStrEnum):
     ProjectLeader="ProjectLeader"
     ProjectManager="ProjectManager"
     ProjectMember="ProjectMember"
-    Reader="Reader"
+    Reader = "Reader", "Not in the E-Link 2 record schema", True
     RegistrationAgency="RegistrationAgency"
     RegistrationAuthority="RegistrationAuthority"
     RelatedPerson="RelatedPerson"
-    Researcher="Researcher"
-    ResearchGroup="ResearchGroup"
+    Researcher = "Researcher", "Not in the E-Link 2 record schema", True
+    ResearchGroup = "ResearchGroup", "Not in the E-Link 2 record schema", True
     Reviewer="Reviewer"
     ReviewerExternal="ReviewerExternal"
     ReviewAssistant="ReviewAssistant"
     RightsHolder="RightsHolder"
-    Sponsor="Sponsor"
+    Sponsor = "Sponsor", "Not in the E-Link 2 record schema", True
     StatsReviewer="StatsReviewer"
     Supervisor="Supervisor"
     Translator="Translator"

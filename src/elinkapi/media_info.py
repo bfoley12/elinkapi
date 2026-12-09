@@ -25,15 +25,19 @@ class MediaInfo(ElinkResponseModel):
     media_id: int | None = None
     revision: int | None = None
     osti_id: int | None = None
+    access_limitations: list[AccessLimitation] = Field(default_factory=list)
     status: str | None = None
     added_by: int | None = None
     document_page_count: int | None = None
     mime_type: str | None = None
-    media_title: str | None = None
-    media_location: str | None = None
+    media_title: str | None = Field(default=None, max_length=500)
+    media_location: UrlType | None = None
     media_source: str | None = None
     date_added: datetime.datetime | None = None
     date_updated: datetime.datetime | None = None
-    date_valid_start: datetime.datetime | None = None
+    date_valid_start: datetime.datetime | None = Field(
+        default=None,
+        deprecated="Not in the E-Link 2 MediaSet schema; removed in 0.7.0",
+    )
     date_valid_end: datetime.datetime | None = None
     files: list[MediaFile] | None = None
